@@ -40,4 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# personal files
+report.md
+Tobedone.txt
+Issues.md
+
 /app/generated/prisma
