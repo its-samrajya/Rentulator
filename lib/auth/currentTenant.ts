@@ -1,7 +1,5 @@
-"use server";
-
 import { auth } from "@/auth";
-import prisma from "./prisma";
+import prisma from "../prisma";
 
 const getCurrentTenant = async () => {
   const session = await auth();

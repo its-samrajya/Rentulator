@@ -11,7 +11,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { toast } from "react-toastify";
-import { removeTenant } from "@/actions/removeTenant";
+import { removeTenant } from "@/actions/tenant";
 
 interface Props {
   tenantId: string;

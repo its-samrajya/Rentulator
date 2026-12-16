@@ -1,8 +1,8 @@
 "use client";
 
-import { createEsewaCheckoutSession } from "@/actions/checkoutAction";
+import { createEsewaCheckoutSession } from "@/actions/esewa/checkout";
 import { Button } from "@/components/ui/button";
-import { submitToEsewa } from "@/lib/submitToEsewa";
+import { submitToEsewa } from "@/lib/esewa/submitToEsewa";
 import { useState } from "react";
 import { toast } from "react-toastify";
 

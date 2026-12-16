@@ -1,5 +1,5 @@
 "use client";
-import { updateTenantRooms } from "@/actions/updateTenant";
+import { updateTenantRooms } from "@/actions/tenant";
 import LazyNepaliDatepicker from "@/components/LazyNepaliDatePicker";
 import { Button } from "@/components/ui/button";
 import {

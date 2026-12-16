@@ -1,5 +1,5 @@
 "use client";
-import { updateRoomDetails } from "@/actions/updateRoom";
+import { updateRoomDetails } from "@/actions/room";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

@@ -1,5 +1,5 @@
 "use client";
-import { generateAllInvoice } from "@/actions/generateAllInvoice";
+import { generateAllInvoice } from "@/actions/invoice/generateAllInvoice";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useTransition } from "react";

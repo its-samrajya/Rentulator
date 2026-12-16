@@ -1,6 +1,6 @@
 "use server";
 
-import { generateEsewaSignature } from "@/lib/generateEsewaSignature";
+import { generateEsewaSignature } from "@/lib/esewa/generateEsewaSignature";
 import { PaymentRequestData } from "@/types/checkoutTypes";
 import { v4 as uuidv4 } from "uuid";
 

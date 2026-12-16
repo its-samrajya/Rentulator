@@ -1,5 +1,5 @@
 "use client";
-import { createElectricBill } from "@/actions/electricBillAction";
+import { createElectricBill } from "@/actions/electricBill/createElectricBill";
 import { Button } from "@/components/ui/button";
 import NepaliDate from "nepali-datetime";
 import {

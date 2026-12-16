@@ -1,6 +1,33 @@
 "use server";
-import prisma from "@/lib/prisma";
+
 import { revalidatePath } from "next/cache";
+import prisma from "@/lib/prisma";
+
+export const createTenant = async (data: {
+  name: string;
+  phone: string;
+  email?: string;
+  moveInDate: Date;
+  roomId?: string;
+}) => {
+  const tenant = await prisma.tenant.create({
+    data: {
+      name: data.name,
+      phone: data.phone,
+      email: data.email || undefined,
+      occupancies: data.roomId
+        ? {
+            create: {
+              roomId: data.roomId,
+              moveInDate: data.moveInDate,
+            },
+          }
+        : undefined,
+    },
+  });
+  revalidatePath("/admin/tenants");
+  return tenant;
+};
 
 export async function updateTenantRooms(
   tenantId: string,
@@ -89,3 +116,19 @@ export async function updateTenantRooms(
     return { success: false, message: "Failed to update tenant rooms" };
   }
 }
+
+export const removeTenant = async (tenantId: string) => {
+  try {
+    await prisma.occupancy.updateMany({
+      where: { tenantId: tenantId, moveOutDate: null },
+      data: {
+        moveOutDate: new Date(),
+      },
+    });
+    revalidatePath("/admin/tenants");
+    return { success: true, message: "Tenant removed from all rooms" };
+  } catch (error) {
+    console.log("Remove tenant occupancy error: ", error);
+    return { success: false, message: "Failed to remove Tenant" };
+  }
+};

@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import getCurrentTenant from "@/lib/currentTenant";
+import getCurrentTenant from "@/lib/auth/currentTenant";
 import { getPaidInvoicesByTenantId } from "@/lib/queries/invoice";
 import { formatNepaliDate } from "@/utils/nepaliDate";
 import { LayoutList } from "lucide-react";
@@ -38,10 +38,7 @@ const InvoicesPage = async () => {
   if (paidInvoices.length === 0) {
     return (
       <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
-        <EmptyState
-          icon={LayoutList}
-          title="There is no any unpaid invoices"
-        />
+        <EmptyState icon={LayoutList} title="There is no any unpaid invoices" />
       </div>
     );
   }

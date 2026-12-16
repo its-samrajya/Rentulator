@@ -3,9 +3,9 @@ import {
   getInvoicesByFilter,
   getUnpaidInvoicesByTenantId,
 } from "./queries/invoice";
-import { getAllTenantForAdmin } from "./queries/tenants";
+import { getAllTenantForAdmin } from "./queries/tenant";
 import { getAllRoomsWithOccupancy } from "./queries/occupancy";
-import { getAllRooms } from "./queries/rooms";
+import { getAllRooms } from "./queries/room";
 import { onlyGetAllMeters } from "./queries/meter";
 
 export type meterWithTenant = Prisma.ElectricMeterGetPayload<{

@@ -1,4 +1,5 @@
 "use client";
+import { createMeter } from "@/actions/meter";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -7,7 +8,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { createMeter } from "@/lib/queries/meter";
 import { useState } from "react";
 import { toast } from "react-toastify";
 

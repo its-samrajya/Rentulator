@@ -3,7 +3,17 @@
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
-const removeMeter = async (meterId: string) => {
+export const createMeter = async (meterNumber: string) => {
+  const meter = await prisma.electricMeter.create({
+    data: {
+      meterNumber,
+    },
+  });
+  revalidatePath("/admin/meters");
+  return meter;
+};
+
+export const removeMeter = async (meterId: string) => {
   try {
     const roomUsingMeter = await prisma.room.findMany({
       where: { meterId },
@@ -30,5 +40,3 @@ const removeMeter = async (meterId: string) => {
     };
   }
 };
-
-export default removeMeter;

@@ -1,6 +1,6 @@
 "use client";
 
-import { generateInviteLink } from "@/actions/generateInviteLink";
+import { generateInviteLink } from "@/actions/invitation/generateInviteLink";
 import { Button } from "@/components/ui/button";
 import { useTransition } from "react";
 import { toast } from "react-toastify";

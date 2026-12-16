@@ -1,4 +1,5 @@
 "use client";
+import { createTenant } from "@/actions/tenant";
 import LazyNepaliDatepicker from "@/components/LazyNepaliDatePicker";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,7 +9,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { createTenant } from "@/lib/queries/tenants";
 import NepaliDate from "nepali-datetime";
 import { useState } from "react";
 import { toast } from "react-toastify";

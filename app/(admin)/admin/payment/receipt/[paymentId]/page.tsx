@@ -1,4 +1,4 @@
-import { getReceipt } from "@/lib/queries/receipt";
+import { getPaymentReceipt } from "@/lib/queries/payment";
 import PrintButton from "../../_components/PrintButton";
 import { formatNepaliDate } from "@/utils/nepaliDate";
 import { Metadata } from "next";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 const ReceiptPage = async ({ params }: Props) => {
   const { paymentId } = await params;
-  const payment = await getReceipt({ paymentId });
+  const payment = await getPaymentReceipt(paymentId);
   if (!payment) return <div>Receipt not found</div>;
   const tenant = payment.invoice.tenant;
   const rooms = tenant.occupancies.map((o) => o.room);

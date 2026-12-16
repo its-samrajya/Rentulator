@@ -11,7 +11,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { toast } from "react-toastify";
-import removeMeter from "@/actions/removeMeter";
+import { removeMeter } from "@/actions/meter";
 
 interface Props {
   meterId: string;

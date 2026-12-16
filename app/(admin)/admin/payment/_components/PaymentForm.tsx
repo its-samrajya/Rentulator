@@ -1,5 +1,5 @@
 "use client";
-import { createPayment } from "@/actions/addPayment";
+import { createPayment } from "@/actions/payment";
 import LazyNepaliDatepicker from "@/components/LazyNepaliDatePicker";
 import { Button } from "@/components/ui/button";
 import {

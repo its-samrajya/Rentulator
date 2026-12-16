@@ -9,8 +9,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { verifyEsewaPayment } from "@/lib/verifyEsewaPayment";
 import { cn } from "@/lib/utils";
+import { verifyEsewaPayment } from "@/lib/esewa/verifyEsewaPayment";
 
 interface SuccessPageProps {
   searchParams: Promise<{ method?: string; data?: string }>;

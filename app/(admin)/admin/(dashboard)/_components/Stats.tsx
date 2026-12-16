@@ -1,9 +1,4 @@
 import {
-  getAllPaidInvoices,
-  getTotalExpectedCurrentMonth,
-  getTotalPendingInvoicesForStats,
-} from "@/lib/queries/invoice";
-import {
   CircleAlert,
   CircleCheck,
   Receipt,
@@ -12,6 +7,11 @@ import {
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { formatNepaliDate } from "@/utils/nepaliDate";
+import {
+  getAllPaidInvoices,
+  getTotalExpectedCurrentMonth,
+  getTotalPendingInvoicesForStats,
+} from "@/lib/queries/dashboard";
 
 interface DataType {
   topLabel: string;

@@ -1,4 +1,4 @@
-import { getAllTenantForAdmin } from "@/lib/queries/tenants";
+import { getAllTenantForAdmin } from "@/lib/queries/tenant";
 import {
   Table,
   TableBody,

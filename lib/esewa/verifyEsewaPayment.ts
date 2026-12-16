@@ -1,5 +1,5 @@
 import { PaymentStatus } from "@/app/generated/prisma/enums";
-import prisma from "./prisma";
+import prisma from "../prisma";
 
 export async function verifyEsewaPayment(data: string): Promise<boolean> {
   let decoded;
