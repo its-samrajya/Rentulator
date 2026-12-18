@@ -117,7 +117,7 @@ export async function updateTenantRooms(
     revalidatePath("/admin/tenants");
     return okMessage("Tenant rooms updated");
   } catch (error) {
-    handleError(error);
+    return handleError(error);
   }
 }
 
