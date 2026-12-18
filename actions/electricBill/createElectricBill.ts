@@ -1,6 +1,9 @@
 "use server";
 
+import { requireAdmin, ValidationError } from "@/lib/auth/guards";
+import { handleError } from "@/lib/auth/handleError";
 import prisma from "@/lib/prisma";
+import { okMessage } from "@/lib/result";
 
 interface Props {
   meterId: string;
@@ -14,9 +17,10 @@ export const createElectricBill = async ({
   currentReading,
 }: Props) => {
   try {
+    await requireAdmin();
     return await prisma.$transaction(async (tx) => {
       const setting = await tx.setting.findFirst();
-      if (!setting) throw new Error("Settings not configured");
+      if (!setting) throw new ValidationError("Settings not configured");
 
       const previousReading = await tx.electricReading.findFirst({
         where: { meterId, readingDate: { lt: readingDate } },
@@ -32,12 +36,12 @@ export const createElectricBill = async ({
       });
 
       if (!previousReading)
-        return {
-          message: "First reading saved bill will be generated next month",
-        };
+        return okMessage(
+          "First reading saved bill will be generated next month",
+        );
 
       if (currentReading < previousReading.currentReading) {
-        throw new Error(
+        throw new ValidationError(
           `Current reading (${currentReading}) is less than previous reading (${previousReading.currentReading})`,
         );
       }
@@ -58,10 +62,9 @@ export const createElectricBill = async ({
         },
       });
 
-      return { success: true, message: "Bill created successfully" };
+      return okMessage("Bill created successfully");
     });
   } catch (error) {
-    console.log(error);
-    return { success: false, message: "There was a error while creating Bill" };
+    return handleError(error);
   }
 };

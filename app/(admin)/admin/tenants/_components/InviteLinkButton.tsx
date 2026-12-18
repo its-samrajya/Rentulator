@@ -13,9 +13,18 @@ export const InviteLinkButton = ({ tenantId }: Props) => {
   const [isPending, startTransition] = useTransition();
   const handleClick = () => {
     startTransition(async () => {
-      const link = await generateInviteLink(tenantId);
-      await navigator.clipboard.writeText(link);
-      toast.success("Invite link copied");
+      try {
+        const result = await generateInviteLink(tenantId);
+        if (result.success) {
+          await navigator.clipboard.writeText(result.data.link);
+          toast.success("Invite link copied");
+        } else {
+          toast.error(result.message);
+        }
+      } catch (error) {
+        console.error("Failed to generate invite link", error);
+        toast.error("Unable to process your request. Please try again.");
+      }
     });
   };
   return (

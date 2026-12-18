@@ -1,6 +1,9 @@
 "use server";
 
+import { requireAdmin, ValidationError } from "@/lib/auth/guards";
+import { handleError } from "@/lib/auth/handleError";
 import prisma from "@/lib/prisma";
+import { ActionResult, fail, okMessage } from "@/lib/result";
 import { revalidatePath } from "next/cache";
 
 export const createPayment = async (data: {
@@ -8,60 +11,62 @@ export const createPayment = async (data: {
   amount: number;
   note?: string;
   paidAt?: Date;
-}) => {
-  const invoice = await prisma.invoice.findUnique({
-    where: { id: data.invoiceId },
-    include: { payments: true },
-  });
+}): Promise<ActionResult> => {
+  try {
+    await requireAdmin();
 
-  if (!invoice) {
-    return { success: false, message: "Invoice not found" };
-  }
+    if (!Number.isFinite(data.amount) || data.amount <= 0) {
+      return fail("Amount must be greater than zero.");
+    }
 
-  const alreadyPaid = invoice.payments.reduce(
-    (sum, payment) => sum + payment.amount,
-    0,
-  );
+    await prisma.$transaction(async (tx) => {
+      const invoice = await tx.invoice.findUnique({
+        where: { id: data.invoiceId },
+        include: { payments: true },
+      });
 
-  const remainingPayment = invoice.totalAmount - alreadyPaid;
+      if (!invoice) {
+        throw new ValidationError("Invoice not found");
+      }
 
-  if (data.amount <= 0) {
-    return {
-      success: false,
-      message: "Amount must be greater than zero",
-    };
-  }
+      const alreadyPaid = invoice.payments.reduce(
+        (sum, payment) => sum + payment.amount,
+        0,
+      );
 
-  if (data.amount > remainingPayment) {
-    return {
-      success: false,
-      message: `Amount exceeds remaining balance of ${remainingPayment}`,
-    };
-  }
+      const remainingPayment = invoice.totalAmount - alreadyPaid;
 
-  await prisma.$transaction(async (tx) => {
-    await tx.payment.create({
-      data: {
-        invoiceId: data.invoiceId,
-        amount: data.amount,
-        note: data.note,
-        paidAt: data.paidAt ?? new Date(),
-      },
+      if (data.amount > remainingPayment) {
+        throw new ValidationError(
+          `Amount exceeds remaining balance of ${remainingPayment}`,
+        );
+      }
+
+      await tx.payment.create({
+        data: {
+          invoiceId: data.invoiceId,
+          amount: data.amount,
+          note: data.note,
+          paidAt: data.paidAt ?? new Date(),
+        },
+      });
+
+      if (alreadyPaid + data.amount >= invoice.totalAmount) {
+        await tx.invoice.update({
+          where: { id: data.invoiceId },
+          data: { status: "PAID" },
+        });
+      } else {
+        await tx.invoice.update({
+          where: { id: data.invoiceId },
+          data: { status: "PARTIAL" },
+        });
+      }
     });
 
-    if (alreadyPaid + data.amount >= invoice.totalAmount) {
-      await tx.invoice.update({
-        where: { id: data.invoiceId },
-        data: { status: "PAID" },
-      });
-    } else {
-      await tx.invoice.update({
-        where: { id: data.invoiceId },
-        data: { status: "PARTIAL" },
-      });
-    }
-  });
-
-  revalidatePath("/admin/payment");
-  return { success: true, message: "Payment recorded successfully" };
+    revalidatePath("/admin/payment");
+    return okMessage("Payment recorded successfully");
+  } catch (error) {
+    return handleError(error);
+  }
 };

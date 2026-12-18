@@ -34,18 +34,25 @@ const AddInvoiceButton = ({ meters }: Prop) => {
       10,
     );
     startTransition(async () => {
-      const result = await createElectricBill({
-        meterId,
-        readingDate,
-        currentReading,
-      });
-      setOpen(false);
-      if (result.success) {
-        toast.success(result.message, {
-          position: "top-center",
+      try {
+        const result = await createElectricBill({
+          meterId,
+          readingDate,
+          currentReading,
         });
-      } else {
-        toast.error(result.message, {
+        if (result.success) {
+          setOpen(false);
+          toast.success(result.message, {
+            position: "top-center",
+          });
+        } else {
+          toast.error(result.message, {
+            position: "top-center",
+          });
+        }
+      } catch (error) {
+        console.error("Failed to execute createElectricBill:", error);
+        toast.error("Unable to process your request. Please try again.", {
           position: "top-center",
         });
       }

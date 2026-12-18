@@ -2,6 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth/guards";
+import { handleError } from "@/lib/auth/handleError";
+import { ActionResult, fail, okMessage } from "@/lib/result";
 
 export const createTenant = async (data: {
   name: string;
@@ -9,24 +12,29 @@ export const createTenant = async (data: {
   email?: string;
   moveInDate: Date;
   roomId?: string;
-}) => {
-  const tenant = await prisma.tenant.create({
-    data: {
-      name: data.name,
-      phone: data.phone,
-      email: data.email || undefined,
-      occupancies: data.roomId
-        ? {
-            create: {
-              roomId: data.roomId,
-              moveInDate: data.moveInDate,
-            },
-          }
-        : undefined,
-    },
-  });
-  revalidatePath("/admin/tenants");
-  return tenant;
+}): Promise<ActionResult> => {
+  try {
+    await requireAdmin();
+    await prisma.tenant.create({
+      data: {
+        name: data.name,
+        phone: data.phone,
+        email: data.email || undefined,
+        occupancies: data.roomId
+          ? {
+              create: {
+                roomId: data.roomId,
+                moveInDate: data.moveInDate,
+              },
+            }
+          : undefined,
+      },
+    });
+    revalidatePath("/admin/tenants");
+    return okMessage("Tenant created successfully.");
+  } catch (error) {
+    return handleError(error);
+  }
 };
 
 export async function updateTenantRooms(
@@ -36,6 +44,7 @@ export async function updateTenantRooms(
   moveInDate: Date | null,
 ) {
   try {
+    await requireAdmin();
     const currentOccupancies = await prisma.occupancy.findMany({
       where: { tenantId, moveOutDate: null },
       select: { id: true, roomId: true },
@@ -48,10 +57,7 @@ export async function updateTenantRooms(
     const roomIdsToAdd = roomIds.filter((id) => !currentRoomIds.includes(id));
 
     if (roomIdsToAdd.length > 0 && !moveInDate) {
-      return {
-        success: false,
-        message: "Move-in date is required when adding new rooms",
-      };
+      return fail("Move-in date is required when adding new rooms");
     }
 
     if (roomIdsToAdd.length > 0) {
@@ -79,10 +85,9 @@ export async function updateTenantRooms(
           ),
         );
         if (conflict) {
-          return {
-            success: false,
-            message: `Room ${conflict.roomNumber} shares a meter with a room you're assigning, but belongs to a different tenant. All rooms on a shared meter must move together.`,
-          };
+          return fail(
+            `Room ${conflict.roomNumber} shares a meter with a room you're assigning, but belongs to a different tenant. All rooms on a shared meter must move together.`,
+          );
         }
       }
     }
@@ -110,15 +115,15 @@ export async function updateTenantRooms(
     ]);
 
     revalidatePath("/admin/tenants");
-    return { success: true, message: "Tenant rooms updated" };
+    return okMessage("Tenant rooms updated");
   } catch (error) {
-    console.error(error);
-    return { success: false, message: "Failed to update tenant rooms" };
+    handleError(error);
   }
 }
 
 export const removeTenant = async (tenantId: string) => {
   try {
+    await requireAdmin();
     await prisma.occupancy.updateMany({
       where: { tenantId: tenantId, moveOutDate: null },
       data: {
@@ -126,9 +131,8 @@ export const removeTenant = async (tenantId: string) => {
       },
     });
     revalidatePath("/admin/tenants");
-    return { success: true, message: "Tenant removed from all rooms" };
+    return okMessage("Tenant removed from all rooms");
   } catch (error) {
-    console.log("Remove tenant occupancy error: ", error);
-    return { success: false, message: "Failed to remove Tenant" };
+    return handleError(error);
   }
 };

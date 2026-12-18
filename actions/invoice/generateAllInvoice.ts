@@ -3,9 +3,13 @@
 import prisma from "@/lib/prisma";
 import { generateInvoice } from "./generateInvoice";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth/guards";
+import { okMessage } from "@/lib/result";
+import { handleError } from "@/lib/auth/handleError";
 
 export const generateAllInvoice = async () => {
   try {
+    await requireAdmin();
     const tenants = await prisma.tenant.findMany({
       where: {
         occupancies: {
@@ -29,9 +33,8 @@ export const generateAllInvoice = async () => {
     }
     revalidatePath("/admin/invoice");
     revalidatePath("/");
-    return { success: true, message: "All invoice generated successfully" };
+    return okMessage("All invoice generated successfully");
   } catch (error) {
-    console.log(error);
-    return { success: false, message: "Invoice Creattion went wrong" };
+    return handleError(error);
   }
 };

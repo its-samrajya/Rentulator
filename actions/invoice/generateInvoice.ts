@@ -1,6 +1,9 @@
 "use server";
 
+import { requireAdmin, ValidationError } from "@/lib/auth/guards";
+import { handleError } from "@/lib/auth/handleError";
 import prisma from "@/lib/prisma";
+import { fail, okMessage } from "@/lib/result";
 import NepaliDate from "nepali-datetime";
 
 interface Props {
@@ -9,8 +12,9 @@ interface Props {
 
 export const generateInvoice = async ({ tenantId }: Props) => {
   try {
+    await requireAdmin();
     const setting = await prisma.setting.findFirst();
-    if (!setting) throw new Error("Settings not configured");
+    if (!setting) return fail("Settings not configured");
 
     const pendingInvoice = await prisma.electricBill.findMany({
       where: {
@@ -31,7 +35,7 @@ export const generateInvoice = async ({ tenantId }: Props) => {
     });
 
     if (pendingInvoice.length === 0) {
-      return { success: false, message: "No pending bills to invoice" };
+      return fail("No pending bills to invoice");
     }
 
     const tenant = await prisma.tenant.findUnique({
@@ -44,7 +48,7 @@ export const generateInvoice = async ({ tenantId }: Props) => {
       },
     });
 
-    if (!tenant) throw new Error("Tenant not found");
+    if (!tenant) return fail("Tenant not found");
 
     const totalRent = tenant.occupancies.reduce(
       (sum, occupancy) => sum + occupancy.room.price,
@@ -85,9 +89,8 @@ export const generateInvoice = async ({ tenantId }: Props) => {
         },
       },
     });
-    return { success: true, message: "Invoice generated successfully" };
+    return okMessage("Invoice generated successfully");
   } catch (error) {
-    console.log(error);
-    return { success: false, message: "Something went wrong" };
+    return handleError(error);
   }
 };
