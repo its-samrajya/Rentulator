@@ -18,6 +18,12 @@ enum PaymentStatus {
   PARTIAL
 }
 
+enum PaymentIntentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
 model User {
   id                    String                 @id @default(cuid())
   name                  String?
@@ -187,8 +193,9 @@ model Invoice {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  payments Payment[]
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  payments       Payment[]
+  paymentIntents PaymentIntent[]
 
   @@map("invoices")
 }
@@ -205,6 +212,22 @@ model Payment {
   invoice              Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
 
   @@map("payments")
+}
+
+model PaymentIntent {
+  id              String              @id @default(cuid())
+  transactionUuid String              @unique
+  invoiceId       String
+  amount          Int
+  status          PaymentIntentStatus @default(PENDING)
+  esewaStatus     String? // eSewa's last answer
+  esewaRefId      String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  invoice         Invoice             @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@index([status])
+  @@map("payment_intents")
 }
 
 model Setting {

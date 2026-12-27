@@ -78,6 +78,14 @@ export async function createEsewaCheckoutSession(invoiceId: string) {
       signatureString,
     );
 
+    await prisma.paymentIntent.create({
+      data: {
+        transactionUuid,
+        invoiceId: invoice.id,
+        amount: invoice.totalAmount,
+      },
+    });
+
     return ok({ amount, esewaConfig: { ...esewaConfig, esewaSignature } });
   } catch (error) {
     return handleError(error);

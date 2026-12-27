@@ -4,7 +4,7 @@
  * @type {string[]}
  */
 
-export const publicRoutes = ["/", "/new-verification"]; //this can be accessed by both loggedin and logout users
+export const publicRoutes = ["/", "/new-verification", "/success"]; //this can be accessed by both loggedin and logout users
 
 /**
  * An array of routes that are used for authentication
