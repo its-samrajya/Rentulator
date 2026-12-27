@@ -43,16 +43,15 @@ const RentDetails = ({ unpaidInvoices, tenant, payments }: Props) => {
     setIsPaying(true);
 
     try {
-      const PaymentData = await createEsewaCheckoutSession({
-        method: "esewa",
-        amount: latestInvoice.totalAmount.toString(),
-        productName: `Invoice payment - ${latestInvoice.id}`,
-        transactionId: latestInvoice.id,
-      });
+      const result = await createEsewaCheckoutSession(latestInvoice.id);
+      if (!result.success) {
+        toast.error(result.message);
+        return;
+      }
       toast.success(
         "Payment Initiated. Redirecting to eSewa payment gateway...",
       );
-      submitToEsewa(PaymentData.amount, PaymentData.esewaConfig);
+      submitToEsewa(result.data.amount, result.data.esewaConfig);
     } catch (error) {
       console.log("Payment error", error);
       toast.error("Payment Error");

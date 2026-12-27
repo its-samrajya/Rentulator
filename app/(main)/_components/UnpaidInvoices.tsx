@@ -78,10 +78,7 @@ const UnpaidInvoices = async ({ tenantId }: Props) => {
                     {formatNepaliDate(invoice.dueDate, "MMMM YYYY")}
                   </TableCell>
                   <TableCell className="py-4 pr-5 pl-4 text-right">
-                    <PayButton
-                      invoiceId={invoice.id}
-                      amount={invoice.totalAmount}
-                    />
+                    <PayButton invoiceId={invoice.id} />
                   </TableCell>
                 </TableRow>
                 {invoice.electricBill.map((bill) => (
@@ -191,7 +188,7 @@ const UnpaidInvoices = async ({ tenantId }: Props) => {
                   Rs. {invoice.totalAmount}
                 </p>
               </div>
-              <PayButton invoiceId={invoice.id} amount={invoice.totalAmount} />
+              <PayButton invoiceId={invoice.id} />
             </div>
           </article>
         ))}
