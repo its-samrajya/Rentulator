@@ -1,26 +1,38 @@
 import { PaymentStatus } from "@/app/generated/prisma/enums";
+import { z } from "zod";
 import prisma from "../prisma";
 
+const callbackSchema = z.object({
+  status: z.literal("COMPLETE"),
+  transaction_uuid: z.string().regex(/^[a-z0-9]+-\d+-[0-9a-f-]{36}$/),
+});
+
 export async function verifyEsewaPayment(data: string): Promise<boolean> {
-  let decoded;
-  try {
-    decoded = JSON.parse(Buffer.from(data, "base64").toString("utf-8"));
-  } catch (err) {
-    console.log("[verifyEsewaPayment] FAILED at decode:", err);
-    return false;
-  }
-
-  console.log("[verifyEsewaPayment] decoded payload:", decoded);
-
-  if (decoded.status !== "COMPLETE") {
-    console.log(
-      "[verifyEsewaPayment] FAILED: status not COMPLETE:",
-      decoded.status,
+  const verifyBaseUrl = process.env.ESEWA_VERIFY_URL;
+  const merchantCode = process.env.ESEWA_MERCHANT_CODE;
+  if (!verifyBaseUrl || !merchantCode) {
+    console.error(
+      "[verifyEsewaPayment] FAILED: ESEWA_VERIFY_URL or ESEWA_MERCHANT_CODE is not set",
     );
     return false;
   }
 
-  const invoiceId = decoded.transaction_uuid.split("-")[0];
+  let payload: unknown;
+  try {
+    payload = JSON.parse(Buffer.from(data, "base64").toString("utf-8"));
+  } catch {
+    console.log("[verifyEsewaPayment] FAILED at decode");
+    return false;
+  }
+
+  const callback = callbackSchema.safeParse(payload);
+  if (!callback.success) {
+    console.log("[verifyEsewaPayment] FAILED: invalid callback payload");
+    return false;
+  }
+
+  const transactionUuid = callback.data.transaction_uuid;
+  const invoiceId = transactionUuid.split("-")[0];
   console.log("[verifyEsewaPayment] recovered invoiceId:", invoiceId);
 
   // 1. to confirm invoice exists and isn't already paid
@@ -39,20 +51,26 @@ export async function verifyEsewaPayment(data: string): Promise<boolean> {
 
   // 2. to prevent replay — this transaction_uuid must not already be recorded
   const existing = await prisma.payment.findUnique({
-    where: { esewaTransactionUuid: decoded.transaction_uuid },
+    where: { esewaTransactionUuid: transactionUuid },
   });
   if (existing) {
     console.log(
       "[verifyEsewaPayment] FAILED: transaction_uuid already used:",
-      decoded.transaction_uuid,
+      transactionUuid,
       existing,
     );
     return false;
   }
 
   // 3. to call eSewa's status-check API to confirm authenticity
-  const verifyUrl = `${process.env.ESEWA_VERIFY_URL}?product_code=${process.env.ESEWA_MERCHANT_CODE}&total_amount=${decoded.total_amount}&transaction_uuid=${decoded.transaction_uuid}`;
-  console.log("[verifyEsewaPayment] calling verifyUrl:", verifyUrl);
+  // URLSearchParams encodes each value, so none can add an extra parameter
+  const verifyUrl = new URL(verifyBaseUrl);
+  verifyUrl.search = new URLSearchParams({
+    product_code: merchantCode,
+    total_amount: String(invoice.totalAmount),
+    transaction_uuid: transactionUuid,
+  }).toString();
+  console.log("[verifyEsewaPayment] calling verifyUrl:", verifyUrl.href);
 
   const verifyResponse = await fetch(verifyUrl);
   console.log(
@@ -74,7 +92,8 @@ export async function verifyEsewaPayment(data: string): Promise<boolean> {
 
   if (
     verifyResult.status !== "COMPLETE" ||
-    verifyResult.transaction_uuid !== decoded.transaction_uuid
+    verifyResult.transaction_uuid !== transactionUuid ||
+    verifyResult.product_code !== merchantCode // the money must have reached us
   ) {
     console.log(
       "[verifyEsewaPayment] FAILED: verifyResult mismatch:",
@@ -100,8 +119,8 @@ export async function verifyEsewaPayment(data: string): Promise<boolean> {
       data: {
         invoiceId: invoice.id,
         amount: invoice.totalAmount,
-        esewaTransactionUuid: decoded.transaction_uuid,
-        esewaRefId: decoded.ref_id ?? null,
+        esewaTransactionUuid: transactionUuid,
+        esewaRefId: verifyResult.ref_id ?? null,
       },
     }),
     prisma.invoice.update({

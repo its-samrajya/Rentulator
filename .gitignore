@@ -42,7 +42,9 @@ next-env.d.ts
 
 # personal files
 report.md
+SECURITY_AUDIT_REPORT.md
 Tobedone.txt
 Issues.md
+/vulnerabilities
 
 /app/generated/prisma
