@@ -1,5 +1,19 @@
 import { z } from "zod";
 
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_BYTES = 72; // bcrypt ignores everything after this
+
+const fitsBcrypt = (password: string) =>
+  new TextEncoder().encode(password).length <= MAX_PASSWORD_BYTES;
+
+const newPasswordRule = z
+  .string()
+  .min(
+    MIN_PASSWORD_LENGTH,
+    `Password must be at least ${MIN_PASSWORD_LENGTH} characters`,
+  )
+  .refine(fitsBcrypt, "Password is too long");
+
 //for registering the tenants
 export const registerSchema = z
   .object({
@@ -10,19 +24,7 @@ export const registerSchema = z
     email: z
       .email("Please enter a valid email address")
       .min(1, "Email can't be empty"),
-    password: z
-      .string()
-      .min(1, "Password can't be empty")
-      .max(20, "Password is too long"),
-    // .refine((password) => /[a-z]/.test(password), {
-    //   message: "Password must contain at least one lowercase letter",
-    // })
-    // .refine((password) => /[A-Z]/.test(password), {
-    //   message: "Password must contain at least one capital letter",
-    // })
-    // .refine((password) => /[0-9]/.test(password), {
-    //   message: "Password must contain at least one number",
-    // }),
+    password: newPasswordRule,
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -37,7 +39,7 @@ export const loginSchema = z.object({
   password: z
     .string()
     .min(1, "Password can't be empty")
-    .max(20, "Password is too long"),
+    .refine(fitsBcrypt, "Password is too long"),
   code: z.optional(z.string()),
   // .refine((password) => /[a-z]/.test(password), {
   //   message: "Password should contain at least one lowerCase letter",
@@ -58,10 +60,7 @@ export const resetSchema = z.object({
 
 export const newPasswordSchema = z
   .object({
-    password: z
-      .string()
-      .min(1, "Password can not be empty")
-      .max(20, "Password is too long"),
+    password: newPasswordRule,
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
