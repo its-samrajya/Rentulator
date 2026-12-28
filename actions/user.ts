@@ -6,14 +6,25 @@ import {
   getVerificationTokenByToken,
 } from "@/utils/authUtils";
 import { loginSchema, registerSchema } from "@/types/authTypes";
+import { checkCredentials } from "@/lib/auth/checkCredentials";
+import {
+  getClientIp,
+  limitSignup,
+  limitTwoFactorEmail,
+  limitVerificationEmail,
+  tooManyAttempts,
+} from "@/lib/auth/rateLimit";
 import bcrypt from "bcryptjs";
 import { signIn } from "@/auth";
 import { z } from "zod";
 import { AuthError } from "next-auth";
+import { headers } from "next/headers";
 import prisma from "@/lib/prisma";
 import { DEFAULT_LOGIN_REDIRECT } from "@/routes";
 import { generateTwoFactorToken, generateVerificationToken } from "@/lib/token";
 import { sendTwoFactorTokenEmail, sendVerificationEmail } from "@/lib/mail";
+
+const MAX_CODE_ATTEMPTS = 5;
 
 //registerAction
 type registerProps = z.infer<typeof registerSchema>;
@@ -22,7 +33,7 @@ type registerResponse =
   | { success: false; error: string };
 
 export const registerAction = async (
-  values: registerProps
+  values: registerProps,
 ): Promise<registerResponse> => {
   const validatedFields = registerSchema.safeParse(values);
   if (!validatedFields.success)
@@ -32,12 +43,22 @@ export const registerAction = async (
     };
   const { fullName, email, password } = validatedFields.data;
   const safeEmail = email.toLowerCase();
+
+  const signupWait = await limitSignup(getClientIp(await headers()));
+  if (signupWait > 0)
+    return { success: false, error: tooManyAttempts(signupWait) };
+
   const existingUser = await getUserByEmail(safeEmail);
   if (existingUser)
     return {
       success: false,
       error: "An account with this email already exists",
     };
+
+  const emailWait = await limitVerificationEmail(safeEmail);
+  if (emailWait > 0)
+    return { success: false, error: tooManyAttempts(emailWait) };
+
   const hashedPassword = await bcrypt.hash(password, 10);
   await prisma.user.create({
     data: {
@@ -62,54 +83,81 @@ type LoginResponse =
   | { success: true; message: string }
   | { success: false; error: string };
 export const loginAction = async (
-  values: loginProps
+  values: loginProps,
 ): Promise<LoginResponse> => {
   const validatedFields = loginSchema.safeParse(values);
   if (!validatedFields.success)
     return { success: false, error: "Please provide valid login credentials" };
   const { email, password, code } = validatedFields.data;
-  const existingUser = await getUserByEmail(email);
-  if (!existingUser || !existingUser.email || !existingUser.password)
-    return {
-      success: false,
-      error: "Incorrect email or password. Please try again",
-    };
-  const matchedPassword = await bcrypt.compare(password, existingUser.password);
-  if (!matchedPassword)
+  const result = await checkCredentials(email, password, await headers());
+  if (result.status === "limited")
+    return { success: false, error: tooManyAttempts(result.waitSeconds) };
+  if (result.status === "invalid" || !result.user.email)
     return {
       success: false,
       error: "Incorrect email or password. Please try again",
     };
 
+  const existingUser = { ...result.user, email: result.user.email };
+
   if (!existingUser.emailVerified) {
+    const emailWait = await limitVerificationEmail(existingUser.email);
+    if (emailWait > 0)
+      return { success: false, error: tooManyAttempts(emailWait) };
+
     const verificationToken = await generateVerificationToken(
-      existingUser.email
+      existingUser.email,
     );
     await sendVerificationEmail(
       verificationToken.email,
-      verificationToken.token
+      verificationToken.token,
     );
     return { success: true, message: "Confirmation email sent successfully" };
   }
 
-  if (existingUser.isTwoFactorEnabled && existingUser.email) {
+  if (existingUser.isTwoFactorEnabled) {
     if (code) {
       const twoFactorToken = await getTwoFactorTokenByEmail(existingUser.email);
       if (!twoFactorToken) {
-        return { success: false, error: "Invalid code" };
-      }
-      if (twoFactorToken.token !== code) {
         return { success: false, error: "Invalid code" };
       }
       const hasExpired = new Date(twoFactorToken.expires) < new Date();
       if (hasExpired) {
         return { success: false, error: "Code expired" };
       }
-      await prisma.twoFactorToken.delete({
+
+      // Counted before comparing, so simultaneous guesses can't exceed the limit
+      const counted = await prisma.twoFactorToken.updateMany({
+        where: { id: twoFactorToken.id, attempts: { lt: MAX_CODE_ATTEMPTS } },
+        data: { attempts: { increment: 1 } },
+      });
+      if (counted.count === 0) {
+        return { success: false, error: "Invalid code" };
+      }
+      if (twoFactorToken.token !== code) {
+        const deleted = await prisma.twoFactorToken.deleteMany({
+          where: {
+            id: twoFactorToken.id,
+            attempts: { gte: MAX_CODE_ATTEMPTS },
+          },
+        });
+        return {
+          success: false,
+          error:
+            deleted.count > 0
+              ? "Too many wrong codes. Refresh the page and log in again to get a new one."
+              : "Invalid code",
+        };
+      }
+
+      const used = await prisma.twoFactorToken.deleteMany({
         where: { id: twoFactorToken.id },
       });
+      if (used.count === 0) {
+        return { success: false, error: "Invalid code" };
+      }
       const existingConfirmation = await getTwoFactorConfirmationByUserId(
-        existingUser.id
+        existingUser.id,
       );
       if (existingConfirmation) {
         await prisma.twoFactorConfirmation.delete({
@@ -122,6 +170,10 @@ export const loginAction = async (
         },
       });
     } else {
+      const emailWait = await limitTwoFactorEmail(existingUser.email);
+      if (emailWait > 0)
+        return { success: false, error: tooManyAttempts(emailWait) };
+
       const twoFactorToken = await generateTwoFactorToken(existingUser.email);
       await sendTwoFactorTokenEmail(twoFactorToken.email, twoFactorToken.token);
       //@ts-ignore
@@ -163,7 +215,7 @@ type verificationResponse =
   | { success: false; error: string };
 
 export async function verificationAction(
-  token: string
+  token: string,
 ): Promise<verificationResponse> {
   const existingToken = await getVerificationTokenByToken(token);
   if (!existingToken) return { success: false, error: "Token does not exist" };

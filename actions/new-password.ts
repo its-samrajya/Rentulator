@@ -1,5 +1,6 @@
 "use server";
 
+import { clearPasswordAttempts, getClientIp } from "@/lib/auth/rateLimit";
 import prisma from "@/lib/prisma";
 import { newPasswordSchema } from "@/types/authTypes";
 import {
@@ -7,6 +8,7 @@ import {
   getUserByEmail,
 } from "@/utils/authUtils";
 import bcrypt from "bcryptjs";
+import { headers } from "next/headers";
 import { z } from "zod";
 
 type newPasswordProps = z.infer<typeof newPasswordSchema>;
@@ -51,6 +53,12 @@ export const newPasswordAction = async (
   await prisma.passwordResetToken.delete({
     where: { id: existingToken.id },
   });
+
+  // Lets an owner who was locked out log in straight away
+  await clearPasswordAttempts(
+    existingToken.email.toLowerCase(),
+    getClientIp(await headers()),
+  );
 
   return { success: true, message: "Password updated" };
 };
