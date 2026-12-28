@@ -19,50 +19,59 @@ export const createPayment = async (data: {
       return fail("Amount must be greater than zero.");
     }
 
-    await prisma.$transaction(async (tx) => {
-      const invoice = await tx.invoice.findUnique({
-        where: { id: data.invoiceId },
-        include: { payments: true },
-      });
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT id FROM invoices WHERE id = ${data.invoiceId} FOR UPDATE`;
 
-      if (!invoice) {
-        throw new ValidationError("Invoice not found");
-      }
+        const invoice = await tx.invoice.findUnique({
+          where: { id: data.invoiceId },
+          include: { payments: true },
+        });
 
-      const alreadyPaid = invoice.payments.reduce(
-        (sum, payment) => sum + payment.amount,
-        0,
-      );
+        if (!invoice) {
+          throw new ValidationError("Invoice not found");
+        }
 
-      const remainingPayment = invoice.totalAmount - alreadyPaid;
-
-      if (data.amount > remainingPayment) {
-        throw new ValidationError(
-          `Amount exceeds remaining balance of ${remainingPayment}`,
+        const alreadyPaid = invoice.payments.reduce(
+          (sum, payment) => sum + payment.amount,
+          0,
         );
-      }
 
-      await tx.payment.create({
-        data: {
-          invoiceId: data.invoiceId,
-          amount: data.amount,
-          note: data.note,
-          paidAt: data.paidAt ?? new Date(),
-        },
-      });
+        const remainingPayment = invoice.totalAmount - alreadyPaid;
 
-      if (alreadyPaid + data.amount >= invoice.totalAmount) {
-        await tx.invoice.update({
-          where: { id: data.invoiceId },
-          data: { status: "PAID" },
+        if (remainingPayment <= 0) {
+          throw new ValidationError("This invoice is already fully paid.");
+        }
+
+        if (data.amount > remainingPayment) {
+          throw new ValidationError(
+            `Amount exceeds remaining balance of ${remainingPayment}`,
+          );
+        }
+
+        await tx.payment.create({
+          data: {
+            invoiceId: data.invoiceId,
+            amount: data.amount,
+            note: data.note,
+            paidAt: data.paidAt ?? new Date(),
+          },
         });
-      } else {
-        await tx.invoice.update({
-          where: { id: data.invoiceId },
-          data: { status: "PARTIAL" },
-        });
-      }
-    });
+
+        if (alreadyPaid + data.amount >= invoice.totalAmount) {
+          await tx.invoice.update({
+            where: { id: data.invoiceId },
+            data: { status: "PAID" },
+          });
+        } else {
+          await tx.invoice.update({
+            where: { id: data.invoiceId },
+            data: { status: "PARTIAL" },
+          });
+        }
+      },
+      { maxWait: 10_000, timeout: 20_000 },
+    );
 
     revalidatePath("/admin/payment");
     return okMessage("Payment recorded successfully");
