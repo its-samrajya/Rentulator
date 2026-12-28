@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import NextAuth, { DefaultSession } from "next-auth";
 import authConfig from "./auth.config";
 import { PrismaAdapter } from "@auth/prisma-adapter";
@@ -17,6 +18,13 @@ declare module "next-auth" {
     user: ExtendedUser;
   }
 }
+
+// Changes whenever the password changes, so older sessions stop matching
+const getPasswordFingerprint = (passwordHash: string | null) =>
+  crypto
+    .createHash("sha256")
+    .update(passwordHash ?? "")
+    .digest("hex");
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   pages: {
@@ -47,7 +55,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // add 2fa check
       if (existingUser.isTwoFactorEnabled) {
         const twoFactorConfirmation = await getTwoFactorConfirmationByUserId(
-          existingUser.id
+          existingUser.id,
         );
         if (!twoFactorConfirmation) return false;
 
@@ -69,11 +77,24 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
       return session;
     },
-    async jwt({ token }) {
-      if (!token.sub) return token;
-      const existingUser = await getUserById(token.sub);
+    // Runs at login and every time a session is read. Returning null ends the session.
+    async jwt({ token, user }) {
+      if (!token.sub) return null;
 
-      if (!existingUser) return token;
+      const existingUser = await prisma.user.findUnique({
+        where: { id: token.sub },
+        select: { role: true, password: true },
+      });
+      if (!existingUser) return null;
+
+      const passwordFingerprint = getPasswordFingerprint(existingUser.password);
+      const isLoggingIn = Boolean(user);
+      if (isLoggingIn) {
+        token.passwordFingerprint = passwordFingerprint;
+      } else if (token.passwordFingerprint !== passwordFingerprint) {
+        return null;
+      }
+
       token.role = existingUser.role;
       return token;
     },
