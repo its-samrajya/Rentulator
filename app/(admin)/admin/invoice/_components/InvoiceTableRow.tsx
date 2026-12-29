@@ -6,6 +6,7 @@ import { TableRow, TableCell } from "@/components/ui/table";
 import { ChevronDown, ChevronUp, Share2 } from "lucide-react";
 import { getInvoicesByMonthType } from "@/lib/types";
 import { formatNepaliDate } from "@/utils/nepaliDate";
+import { getRemaining } from "@/utils/getInvoiceUtils";
 import { toast } from "react-toastify";
 
 interface Props {
@@ -45,9 +46,7 @@ const InvoiceTableRow = ({ invoice }: Props) => {
     (sum, bill) => sum + bill.totalAmount,
     0,
   );
-  const remainingAmount =
-    invoice.totalAmount -
-    invoice.payments.reduce((sum, payment) => sum + payment.amount, 0);
+  const remainingAmount = getRemaining(invoice);
 
   const handleRemind = (invoice: getInvoicesByMonthType) => {
     const phone = invoice.tenant.phone;
@@ -73,7 +72,7 @@ Electric Amount Payable: ${bill.totalAmount}
 
     const message = `Hi ${invoice.tenant.name},
 ${electricityDetails}
-Total Payable Amount: Rs. ${invoice.totalAmount}
+Total Payable Amount: Rs. ${getRemaining(invoice)}
 Due Date: ${formatNepaliDate(invoice.dueDate)}
 
 Please make the payment by the due date. Thank you.`;

@@ -16,9 +16,7 @@ const Info = ({
   unpaidInvoices,
   totalPendingAmount,
 }: Props) => {
-  const hasPending = unpaidInvoices.some(
-    (invoice) => invoice.status === "PENDING",
-  );
+  const hasPending = unpaidInvoices.length > 0;
   return (
     <section className="animate-in overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xs fade-in-0 slide-in-from-bottom-2 duration-500 motion-reduce:animate-none">
       <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-center lg:gap-10 lg:p-8">

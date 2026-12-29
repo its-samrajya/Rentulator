@@ -14,6 +14,7 @@ import { PayButton } from "./PayButton";
 import { EmptyState } from "./ui/empty-state";
 import { SectionCard, SectionHeader } from "./ui/section-card";
 import { StatusBadge } from "./ui/status-badge";
+import { getRemaining } from "@/utils/getInvoiceUtils";
 import { formatNepaliDate } from "@/utils/nepaliDate";
 
 interface Props {
@@ -70,9 +71,18 @@ const UnpaidInvoices = async ({ tenantId }: Props) => {
                   </TableCell>
                   <TableCell className="px-4 py-4 text-right font-mono text-sm font-medium tabular-nums">
                     Rs. {invoice.totalAmount}
+                    {invoice.status === "PARTIAL" && (
+                      <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                        Rs. {getRemaining(invoice)} remaining
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell className="px-4 py-4 text-right">
-                    <StatusBadge tone="pending">{invoice.status}</StatusBadge>
+                    <StatusBadge tone="pending">
+                      {invoice.status === "PARTIAL"
+                        ? "Partly paid"
+                        : invoice.status}
+                    </StatusBadge>
                   </TableCell>
                   <TableCell className="px-4 py-4 text-right text-sm text-muted-foreground">
                     {formatNepaliDate(invoice.dueDate, "MMMM YYYY")}
@@ -139,7 +149,9 @@ const UnpaidInvoices = async ({ tenantId }: Props) => {
                   Due Date: {formatNepaliDate(invoice.dueDate, "MMMM YYYY")}
                 </p>
               </div>
-              <StatusBadge tone="pending">{invoice.status}</StatusBadge>
+              <StatusBadge tone="pending">
+                {invoice.status === "PARTIAL" ? "Partly paid" : invoice.status}
+              </StatusBadge>
             </div>
 
             <div className="mt-3 divide-y divide-border/50 rounded-lg bg-muted/40 p-3">
@@ -187,6 +199,11 @@ const UnpaidInvoices = async ({ tenantId }: Props) => {
                 <p className="font-mono text-lg font-semibold tabular-nums">
                   Rs. {invoice.totalAmount}
                 </p>
+                {invoice.status === "PARTIAL" && (
+                  <p className="text-xs text-muted-foreground">
+                    Rs. {getRemaining(invoice)} remaining
+                  </p>
+                )}
               </div>
               <PayButton invoiceId={invoice.id} />
             </div>

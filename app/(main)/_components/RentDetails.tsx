@@ -3,6 +3,7 @@ import { createEsewaCheckoutSession } from "@/actions/esewa/checkout";
 import { Button } from "@/components/ui/button";
 import { submitToEsewa } from "@/lib/esewa/submitToEsewa";
 import { TenantWithRooms, unpaidInvoicesType } from "@/lib/types";
+import { getPaidAmount, getRemaining } from "@/utils/getInvoiceUtils";
 import { formatNepaliDate } from "@/utils/nepaliDate";
 import { CalendarDays, MessageCircle, ReceiptText, Zap } from "lucide-react";
 import Link from "next/link";
@@ -30,6 +31,7 @@ const RentDetails = ({ unpaidInvoices, tenant, payments }: Props) => {
   const [isPaying, setIsPaying] = useState(false);
 
   const latestInvoice = unpaidInvoices.at(0);
+  const alreadyPaid = latestInvoice ? getPaidAmount(latestInvoice) : 0;
 
   const billDate = latestInvoice?.electricBill.at(0)?.toDate;
 
@@ -150,6 +152,15 @@ const RentDetails = ({ unpaidInvoices, tenant, payments }: Props) => {
               </p>
             </div>
 
+            {alreadyPaid > 0 && (
+              <div className="flex items-baseline justify-between gap-4 border-t border-border/60 py-3">
+                <p className="text-sm text-muted-foreground">Already Paid</p>
+                <p className="font-mono text-sm font-semibold tabular-nums">
+                  Rs.{alreadyPaid}
+                </p>
+              </div>
+            )}
+
             <div className="flex items-center justify-between gap-4 border-t border-border/60 py-3">
               <p className="text-sm font-medium">Due Date</p>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-sm font-medium text-muted-foreground">
@@ -168,7 +179,7 @@ const RentDetails = ({ unpaidInvoices, tenant, payments }: Props) => {
                   </p>
                   <p className="mt-1 font-mono text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
                     <span className="text-base font-medium">Rs.</span>
-                    {latestInvoice.totalAmount}
+                    {getRemaining(latestInvoice)}
                   </p>
                 </div>
                 <Button

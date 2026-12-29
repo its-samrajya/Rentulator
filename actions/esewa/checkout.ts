@@ -6,6 +6,7 @@ import { handleError } from "@/lib/auth/handleError";
 import { generateEsewaSignature } from "@/lib/esewa/generateEsewaSignature";
 import prisma from "@/lib/prisma";
 import { ok } from "@/lib/result";
+import { getRemaining } from "@/utils/getInvoiceUtils";
 import { v4 as uuidv4 } from "uuid";
 import { z } from "zod";
 
@@ -33,21 +34,21 @@ async function getPayableInvoice(invoiceId: string) {
 
   const invoice = await prisma.invoice.findFirst({
     where: { id: parsedId.data, tenantId: tenant.id },
-    select: { id: true, totalAmount: true, status: true },
+    select: {
+      id: true,
+      totalAmount: true,
+      status: true,
+      payments: { select: { amount: true } },
+    },
   });
   if (!invoice) throw new ValidationError("Invoice not found.");
 
-  if (invoice.status === "PAID") {
+  const remaining = getRemaining(invoice);
+  if (invoice.status === "PAID" || remaining === 0) {
     throw new ValidationError("This invoice is already paid.");
   }
 
-  if (invoice.status !== "PENDING") {
-    throw new ValidationError(
-      "This invoice is partly paid. Please contact your landlord to pay the rest.",
-    );
-  }
-
-  return invoice;
+  return { id: invoice.id, remaining };
 }
 
 export async function createEsewaCheckoutSession(invoiceId: string) {
@@ -56,7 +57,7 @@ export async function createEsewaCheckoutSession(invoiceId: string) {
     validateEnvironmentVariables();
 
     const invoice = await getPayableInvoice(invoiceId);
-    const amount = invoice.totalAmount.toString();
+    const amount = invoice.remaining.toString();
     const transactionUuid = `${invoice.id}-${Date.now()}-${uuidv4()}`;
 
     const esewaConfig = {
@@ -82,7 +83,7 @@ export async function createEsewaCheckoutSession(invoiceId: string) {
       data: {
         transactionUuid,
         invoiceId: invoice.id,
-        amount: invoice.totalAmount,
+        amount: invoice.remaining,
       },
     });
 

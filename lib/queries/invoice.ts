@@ -96,9 +96,10 @@ export const getUnpaidInvoicesByTenantId = async (tenantId: string) => {
   const unpaidInvoices = await prisma.invoice.findMany({
     where: {
       tenantId,
-      status: "PENDING",
+      status: { in: ["PENDING", "PARTIAL"] },
     },
     include: {
+      payments: { select: { amount: true } },
       electricBill: {
         include: {
           electricMeter: true,
@@ -113,9 +114,10 @@ export const getSkippedUnpaidInvoicesByTenantId = async (tenantId: string) => {
   const unpaidInvoices = await prisma.invoice.findMany({
     where: {
       tenantId,
-      status: "PENDING",
+      status: { in: ["PENDING", "PARTIAL"] },
     },
     include: {
+      payments: { select: { amount: true } },
       electricBill: {
         include: {
           electricMeter: true,

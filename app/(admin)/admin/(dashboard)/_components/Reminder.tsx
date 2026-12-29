@@ -93,7 +93,7 @@ const Reminder = async () => {
 										{/*     .join(", ")} */}
 										{/* </TableCell> */}
 										<TableCell className="px-3 py-3 font-medium text-slate-700">
-											{info.totalAmount.toLocaleString()}
+											{due.toLocaleString()}
 										</TableCell>
 										<TableCell className="px-3 py-3 text-slate-500">
 											<div>{formatNepaliDate(info.dueDate)}</div>

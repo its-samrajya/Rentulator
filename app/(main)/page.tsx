@@ -7,6 +7,7 @@ import RentDetails from "./_components/RentDetails";
 import { redirect } from "next/navigation";
 import UnpaidInvoices from "./_components/UnpaidInvoices";
 import { getRecentPaymentByTenant } from "@/lib/queries/payment";
+import { getRemaining } from "@/utils/getInvoiceUtils";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -34,7 +35,7 @@ const Home = async () => {
 
   const unpaidInvoices = await getUnpaidInvoicesByTenantId(tenant.id);
   const totalPendingAmount = unpaidInvoices.reduce(
-    (sum, invoice) => sum + invoice.totalAmount,
+    (sum, invoice) => sum + getRemaining(invoice),
     0,
   );
 
