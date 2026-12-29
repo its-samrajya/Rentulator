@@ -1,6 +1,8 @@
+import { requireAdmin } from "../auth/guards";
 import prisma from "../prisma";
 
 export const getTenants = async () => {
+  await requireAdmin();
   const tenant = await prisma.tenant.findMany({
     include: {
       invoices: {
@@ -20,6 +22,7 @@ export const getTenants = async () => {
 };
 
 export const getAllTenantForAdmin = async () => {
+  await requireAdmin();
   return await prisma.tenant.findMany({
     include: {
       occupancies: {

@@ -1,3 +1,4 @@
+import { requireAdmin } from "../auth/guards";
 import prisma from "../prisma";
 
 export const getPaymentsByMonth = async ({
@@ -7,6 +8,7 @@ export const getPaymentsByMonth = async ({
   month?: string;
   year?: string;
 }) => {
+  await requireAdmin();
   const now = new Date();
 
   const m = month !== undefined ? Number(month) : now.getMonth();
@@ -67,6 +69,7 @@ export const getRecentPaymentByTenant = async (tenantId: string) => {
 };
 
 export const getAllPayments = async () => {
+  await requireAdmin();
   const payment = await prisma.payment.findMany({
     include: {
       invoice: {
@@ -80,6 +83,7 @@ export const getAllPayments = async () => {
 };
 
 export const getRecentPayments = async (limit = 8) => {
+  await requireAdmin();
   return prisma.payment.findMany({
     orderBy: { paidAt: "desc" },
     take: limit,
@@ -96,6 +100,7 @@ export const getRecentPayments = async (limit = 8) => {
 };
 
 export const getPaymentReceipt = async (paymentId: string) => {
+  await requireAdmin();
   const payment = await prisma.payment.findUnique({
     where: {
       id: paymentId,

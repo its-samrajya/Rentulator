@@ -1,6 +1,6 @@
 import TenantList from "./_components/TenantList";
 import { TenantForm } from "./_components/TenantForm";
-import prisma from "@/lib/prisma";
+import { getVacantRooms } from "@/lib/queries/room";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -8,14 +8,7 @@ export const metadata: Metadata = {
 };
 
 const AdminTenants = async () => {
-  const rooms = await prisma.room.findMany({
-    where: {
-      occupancies: {
-        none: { moveOutDate: null },
-      },
-    },
-    select: { id: true, roomNumber: true, floor: true },
-  });
+  const rooms = await getVacantRooms();
 
   return (
     <div className="min-h-full w-full bg-slate-100/60">

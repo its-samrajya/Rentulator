@@ -2,17 +2,11 @@ import Stats from "./_components/Stats";
 import Reminder from "./_components/Reminder";
 import RecentPayments from "./_components/RecentPayments";
 import { ChartPieLabel } from "./_components/PieChart";
-import prisma from "@/lib/prisma";
+import { getAllRoomsCount, getOccupiedRoomsCount } from "@/lib/queries/room";
 
 const Dashboard = async () => {
-  const totalRooms = await prisma.room.count();
-  const occupiedRooms = await prisma.room.count({
-    where: {
-      occupancies: {
-        some: { moveOutDate: null },
-      },
-    },
-  });
+  const totalRooms = await getAllRoomsCount();
+  const occupiedRooms = await getOccupiedRoomsCount();
   const vacantRooms = totalRooms - occupiedRooms;
 
   return (

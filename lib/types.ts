@@ -1,12 +1,12 @@
-import { Prisma } from "@/app/generated/prisma/client";
-import {
+import type { Prisma } from "@/app/generated/prisma/client";
+import type {
   getInvoicesByFilter,
   getUnpaidInvoicesByTenantId,
 } from "./queries/invoice";
-import { getAllTenantForAdmin } from "./queries/tenant";
-import { getAllRoomsWithOccupancy } from "./queries/occupancy";
-import { getAllRooms } from "./queries/room";
-import { onlyGetAllMeters } from "./queries/meter";
+import type { getAllTenantForAdmin } from "./queries/tenant";
+import type { getAllRoomsWithOccupancy } from "./queries/occupancy";
+import type { getAllRooms } from "./queries/room";
+import type { onlyGetAllMeters } from "./queries/meter";
 
 export type meterWithTenant = Prisma.ElectricMeterGetPayload<{
   include: {

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { EditForm } from "./_components/EditForm";
-import prisma from "@/lib/prisma";
+import { getSettings } from "@/lib/queries/setting";
 export const metadata: Metadata = {
 	title: "Settings",
 };
 
 const Settings = async () => {
-	const setting = await prisma.setting.findFirst();
+	const setting = await getSettings();
 
 	const settings = {
 		electricRate: setting?.electricRate ?? 0,

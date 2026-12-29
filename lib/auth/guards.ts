@@ -1,5 +1,9 @@
 import "server-only";
+import { cache } from "react";
 import { auth } from "@/auth";
+
+// Shares one user lookup between all the checks of a single page load
+const getSession = cache(() => auth());
 
 export class UnauthorizedError extends Error {
   constructor() {
@@ -23,7 +27,7 @@ export class ValidationError extends Error {
 }
 
 export async function requireAuth() {
-  const session = await auth();
+  const session = await getSession();
 
   if (!session?.user) {
     throw new UnauthorizedError();

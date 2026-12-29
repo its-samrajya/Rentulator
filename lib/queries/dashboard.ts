@@ -1,3 +1,4 @@
+import { requireAdmin } from "../auth/guards";
 import prisma from "../prisma";
 import {
   getCurrentNepaliYearMonth,
@@ -6,6 +7,7 @@ import {
 
 // to calculate total amount (expected) that will be receiving in the month for admin dashboard
 export const getTotalExpectedCurrentMonth = async () => {
+  await requireAdmin();
   const { year, month } = getCurrentNepaliYearMonth();
   const { start, end } = getNepaliMonthDateRange(year, month);
 
@@ -23,6 +25,7 @@ export const getTotalExpectedCurrentMonth = async () => {
 
 // to calulate total collected amount for admin dashboard
 export const getAllPaidInvoices = async () => {
+  await requireAdmin();
   const { year, month } = getCurrentNepaliYearMonth();
   const { start, end } = getNepaliMonthDateRange(year, month);
 
@@ -50,6 +53,7 @@ export const getAllPaidInvoices = async () => {
 
 //totalpendinginvoicesCount for stats.tsx
 export const getTotalPendingInvoicesForStats = async () => {
+  await requireAdmin();
   const invoices = await prisma.invoice.findMany({
     where: { status: { in: ["PENDING", "PARTIAL"] } },
     include: { payments: true },

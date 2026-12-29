@@ -1,3 +1,4 @@
+import { requireAdmin } from "../auth/guards";
 import prisma from "../prisma";
 import NepaliDate from "nepali-datetime";
 import {
@@ -6,6 +7,7 @@ import {
 } from "@/utils/nepaliDate";
 
 export const getInvoices = async () => {
+  await requireAdmin();
   const invoices = await prisma.invoice.findMany({
     include: {
       tenant: {
@@ -25,6 +27,7 @@ export const getInvoices = async () => {
 };
 
 export const getAttentionInvoices = async () => {
+  await requireAdmin();
   return await prisma.invoice.findMany({
     where: { status: { in: ["PENDING", "PARTIAL"] } },
     orderBy: { dueDate: "asc" },
@@ -39,6 +42,7 @@ export const getInvoicesByFilter = async (
   nepaliYear: number,
   nepaliMonth: number,
 ) => {
+  await requireAdmin();
   const { start, end } = getNepaliMonthDateRange(nepaliYear, nepaliMonth);
   const invoices = await prisma.invoice.findMany({
     where: {
@@ -77,6 +81,7 @@ export const getInvoicesByFilter = async (
 };
 
 export const getInvoiceFilterYears = async (): Promise<number[]> => {
+  await requireAdmin();
   const currentYear = getCurrentNepaliYearMonth().year;
   const minBill = await prisma.electricBill.aggregate({
     _min: { toDate: true },
@@ -147,6 +152,7 @@ export const getPaidInvoicesByTenantId = async (tenantId: string) => {
 };
 
 export const getPendingInvoicesForPayment = async () => {
+  await requireAdmin();
   const invoice = await prisma.invoice.findMany({
     where: { status: { in: ["PENDING", "PARTIAL"] } },
     include: { tenant: true, payments: true },
