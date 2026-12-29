@@ -19,10 +19,15 @@ import { signIn } from "@/auth";
 import { z } from "zod";
 import { AuthError } from "next-auth";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import prisma from "@/lib/prisma";
 import { DEFAULT_LOGIN_REDIRECT } from "@/routes";
 import { generateTwoFactorToken, generateVerificationToken } from "@/lib/token";
-import { sendTwoFactorTokenEmail, sendVerificationEmail } from "@/lib/mail";
+import {
+  sendAccountExistsEmail,
+  sendTwoFactorTokenEmail,
+  sendVerificationEmail,
+} from "@/lib/mail";
 
 const MAX_CODE_ATTEMPTS = 5;
 
@@ -48,32 +53,34 @@ export const registerAction = async (
   if (signupWait > 0)
     return { success: false, error: tooManyAttempts(signupWait) };
 
-  const existingUser = await getUserByEmail(safeEmail);
-  if (existingUser)
-    return {
-      success: false,
-      error: "An account with this email already exists",
-    };
-
   const emailWait = await limitVerificationEmail(safeEmail);
   if (emailWait > 0)
     return { success: false, error: tooManyAttempts(emailWait) };
 
   const hashedPassword = await bcrypt.hash(password, 10);
-  await prisma.user.create({
-    data: {
-      name: fullName,
-      email: safeEmail,
-      password: hashedPassword,
-    },
+  // Creates nothing if the email already has an account
+  const { count } = await prisma.user.createMany({
+    data: [{ name: fullName, email: safeEmail, password: hashedPassword }],
+    skipDuplicates: true,
   });
-  const verificationToken = await generateVerificationToken(safeEmail);
 
-  await sendVerificationEmail(verificationToken.email, verificationToken.token);
+  // Only the owner of the email learns whether the account already existed
+  after(async () => {
+    if (count === 0) {
+      await sendAccountExistsEmail(safeEmail);
+      return;
+    }
+    const verificationToken = await generateVerificationToken(safeEmail);
+    await sendVerificationEmail(
+      verificationToken.email,
+      verificationToken.token,
+    );
+  });
 
   return {
     success: true,
-    message: "Confirmation email sent successfully",
+    message:
+      "Check your email to continue. If you already have an account, log in instead.",
   };
 };
 

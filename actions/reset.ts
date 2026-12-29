@@ -10,6 +10,7 @@ import { generatePasswordResetToken } from "@/lib/token";
 import { resetSchema } from "@/types/authTypes";
 import { getUserByEmail } from "@/utils/authUtils";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { z } from "zod";
 
 type resetProps = z.infer<typeof resetSchema>;
@@ -29,15 +30,20 @@ const resetAction = async (values: resetProps): Promise<ResetResponse> => {
   if (waitSeconds > 0)
     return { success: false, error: tooManyAttempts(waitSeconds) };
 
-  const existingUser = await getUserByEmail(email);
-  if (!existingUser) return { success: false, error: "Email not found" };
+  after(async () => {
+    const existingUser = await getUserByEmail(email);
+    if (!existingUser) return;
 
-  const passwordResetToken = await generatePasswordResetToken(email);
-  await sendPasswordResetEmail(
-    passwordResetToken.email,
-    passwordResetToken.token,
-  );
+    const passwordResetToken = await generatePasswordResetToken(email);
+    await sendPasswordResetEmail(
+      passwordResetToken.email,
+      passwordResetToken.token,
+    );
+  });
 
-  return { success: true, message: "Reset email sent" };
+  return {
+    success: true,
+    message: "If an account exists for this email, we sent a reset link to it.",
+  };
 };
 export default resetAction;
