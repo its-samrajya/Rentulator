@@ -20,7 +20,8 @@ interface Props {
   settings: { electricRate: number; dueDate: number; updatedAt: Date | null };
 }
 
-const DUE_DAYS = Array.from({ length: 30 }, (_, i) => i + 1);
+// Some Nepali months have only 29 days
+const DUE_DAYS = Array.from({ length: 29 }, (_, i) => i + 1);
 
 export const EditForm = ({ settings }: Props) => {
   const [electricRate, setElectricRate] = useState(

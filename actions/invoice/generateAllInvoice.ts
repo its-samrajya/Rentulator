@@ -4,10 +4,17 @@ import prisma from "@/lib/prisma";
 import { generateInvoice } from "./generateInvoice";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/guards";
-import { okMessage } from "@/lib/result";
+import { ActionResult, fail, ok } from "@/lib/result";
 import { handleError } from "@/lib/auth/handleError";
 
-export const generateAllInvoice = async () => {
+interface GenerateAllResult {
+  created: number;
+  failed: { tenantId: string; name: string; reason: string }[];
+}
+
+export const generateAllInvoice = async (): Promise<
+  ActionResult<GenerateAllResult>
+> => {
   try {
     await requireAdmin();
     const tenants = await prisma.tenant.findMany({
@@ -28,12 +35,33 @@ export const generateAllInvoice = async () => {
         },
       },
     });
+    if (tenants.length === 0) return fail("No pending bills to invoice");
+
+    let created = 0;
+    const failed: GenerateAllResult["failed"] = [];
+    // generateInvoice returns its failures instead of throwing them
     for (const tenant of tenants) {
-      await generateInvoice({ tenantId: tenant.id });
+      const result = await generateInvoice({ tenantId: tenant.id });
+      if (result.success) {
+        created++;
+      } else {
+        failed.push({
+          tenantId: tenant.id,
+          name: tenant.name,
+          reason: result.message ?? "Unknown error",
+        });
+      }
     }
     revalidatePath("/admin/invoice");
     revalidatePath("/");
-    return okMessage("All invoice generated successfully");
+
+    const createdText = `${created} ${created === 1 ? "invoice" : "invoices"} created`;
+    return ok(
+      { created, failed },
+      failed.length === 0
+        ? createdText
+        : `${createdText}, ${failed.length} failed`,
+    );
   } catch (error) {
     return handleError(error);
   }

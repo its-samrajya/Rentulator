@@ -1,29 +1,19 @@
 import prisma from "../prisma";
-import NepaliDate from "nepali-datetime";
+import {
+  getCurrentNepaliYearMonth,
+  getNepaliMonthDateRange,
+} from "@/utils/nepaliDate";
 
 // to calculate total amount (expected) that will be receiving in the month for admin dashboard
 export const getTotalExpectedCurrentMonth = async () => {
-  const today = new NepaliDate(new Date());
-  const year = today.getYear();
-  const month = today.getMonth();
-
-  const startDate = new NepaliDate(year, month, 1).getDateObject();
-
-  let nextMonth = month + 1;
-  let nextYear = year;
-
-  if (nextMonth > 12) {
-    nextMonth = 1;
-    nextYear++;
-  }
-
-  const endDate = new NepaliDate(nextYear, nextMonth, 1).getDateObject();
+  const { year, month } = getCurrentNepaliYearMonth();
+  const { start, end } = getNepaliMonthDateRange(year, month);
 
   const invoices = await prisma.invoice.findMany({
     where: {
       dueDate: {
-        gte: startDate,
-        lte: endDate,
+        gte: start,
+        lt: end,
       },
     },
     select: { totalAmount: true, status: true },
@@ -33,21 +23,8 @@ export const getTotalExpectedCurrentMonth = async () => {
 
 // to calulate total collected amount for admin dashboard
 export const getAllPaidInvoices = async () => {
-  const today = new NepaliDate(new Date());
-  const year = today.getYear();
-  const month = today.getMonth();
-
-  const startDate = new NepaliDate(year, month, 1).getDateObject();
-
-  let nextMonth = month + 1;
-  let nextYear = year;
-
-  if (nextMonth > 12) {
-    nextMonth = 1;
-    nextYear++;
-  }
-
-  const endDate = new NepaliDate(nextYear, nextMonth, 1).getDateObject();
+  const { year, month } = getCurrentNepaliYearMonth();
+  const { start, end } = getNepaliMonthDateRange(year, month);
 
   // const paidInvoices = await prisma.invoice.findMany({
   //   where: {
@@ -63,8 +40,8 @@ export const getAllPaidInvoices = async () => {
     _sum: { amount: true },
     where: {
       paidAt: {
-        gte: startDate,
-        lt: endDate,
+        gte: start,
+        lt: end,
       },
     },
   });

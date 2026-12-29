@@ -72,5 +72,5 @@ export const generateInvoiceSchema = z.object({ tenantId: tenantIdSchema });
 
 export const updateSettingsSchema = z.object({
   electricRate: wholeNumber("Electric rate", 1),
-  dueDate: wholeNumber("Due day", 1).max(30, "Due day must be 30 or less"),
+  dueDate: wholeNumber("Due day", 1).max(29, "Due day must be 29 or less"),
 });
