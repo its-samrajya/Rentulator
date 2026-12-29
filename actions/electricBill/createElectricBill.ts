@@ -2,6 +2,8 @@
 
 import { requireAdmin, ValidationError } from "@/lib/auth/guards";
 import { handleError } from "@/lib/auth/handleError";
+import { parseInput } from "@/lib/parseInput";
+import { createElectricBillSchema } from "@/types/adminSchemas";
 import prisma from "@/lib/prisma";
 import { okMessage } from "@/lib/result";
 
@@ -11,13 +13,13 @@ interface Props {
   currentReading: number;
 }
 
-export const createElectricBill = async ({
-  meterId,
-  readingDate,
-  currentReading,
-}: Props) => {
+export const createElectricBill = async (input: Props) => {
   try {
     await requireAdmin();
+    const { meterId, readingDate, currentReading } = parseInput(
+      createElectricBillSchema,
+      input,
+    );
     return await prisma.$transaction(async (tx) => {
       const setting = await tx.setting.findFirst();
       if (!setting) throw new ValidationError("Settings not configured");

@@ -40,8 +40,12 @@ export const TenantForm = ({ rooms }: Props) => {
           (form.elements.namedItem("roomId") as HTMLSelectElement).value ||
           undefined,
       };
-      await createTenant(data);
-      toast.success("Tenant created successfully");
+      const result = await createTenant(data);
+      if (!result.success) {
+        toast.error(result.message);
+        return;
+      }
+      toast.success(result.message);
       setOpen(false);
     } catch (error) {
       console.error(error);

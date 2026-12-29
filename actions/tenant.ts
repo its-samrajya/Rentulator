@@ -4,9 +4,15 @@ import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth/guards";
 import { handleError } from "@/lib/auth/handleError";
+import { parseInput } from "@/lib/parseInput";
+import {
+  createTenantSchema,
+  tenantIdSchema,
+  updateTenantRoomsSchema,
+} from "@/types/adminSchemas";
 import { ActionResult, fail, okMessage } from "@/lib/result";
 
-export const createTenant = async (data: {
+export const createTenant = async (input: {
   name: string;
   phone: string;
   email?: string;
@@ -15,19 +21,20 @@ export const createTenant = async (data: {
 }): Promise<ActionResult> => {
   try {
     await requireAdmin();
+    const data = parseInput(createTenantSchema, input);
     await prisma.tenant.create({
       data: {
         name: data.name,
         phone: data.phone,
-        email: data.email || undefined,
-        occupancies: data.roomId
-          ? {
-              create: {
-                roomId: data.roomId,
-                moveInDate: data.moveInDate,
-              },
-            }
-          : undefined,
+        email: data.email || null,
+        ...(data.roomId && {
+          occupancies: {
+            create: {
+              roomId: data.roomId,
+              moveInDate: data.moveInDate,
+            },
+          },
+        }),
       },
     });
     revalidatePath("/admin/tenants");
@@ -38,13 +45,22 @@ export const createTenant = async (data: {
 };
 
 export async function updateTenantRooms(
-  tenantId: string,
-  updatedPhone: string,
-  roomIds: string[],
-  moveInDate: Date | null,
+  tenantIdInput: string,
+  updatedPhoneInput: string,
+  roomIdsInput: string[],
+  moveInDateInput: Date | null,
 ) {
   try {
     await requireAdmin();
+    const { tenantId, updatedPhone, roomIds, moveInDate } = parseInput(
+      updateTenantRoomsSchema,
+      {
+        tenantId: tenantIdInput,
+        updatedPhone: updatedPhoneInput,
+        roomIds: roomIdsInput,
+        moveInDate: moveInDateInput,
+      },
+    );
     const currentOccupancies = await prisma.occupancy.findMany({
       where: { tenantId, moveOutDate: null },
       select: { id: true, roomId: true },
@@ -121,9 +137,10 @@ export async function updateTenantRooms(
   }
 }
 
-export const removeTenant = async (tenantId: string) => {
+export const removeTenant = async (tenantIdInput: string) => {
   try {
     await requireAdmin();
+    const tenantId = parseInput(tenantIdSchema, tenantIdInput);
     await prisma.occupancy.updateMany({
       where: { tenantId: tenantId, moveOutDate: null },
       data: {

@@ -2,15 +2,18 @@
 
 import { requireAdmin } from "@/lib/auth/guards";
 import { handleError } from "@/lib/auth/handleError";
+import { parseInput } from "@/lib/parseInput";
+import { meterIdSchema, meterNumberSchema } from "@/types/adminSchemas";
 import prisma from "@/lib/prisma";
 import { ActionResult, fail, okMessage } from "@/lib/result";
 import { revalidatePath } from "next/cache";
 
 export const createMeter = async (
-  meterNumber: string,
+  meterNumberInput: string,
 ): Promise<ActionResult> => {
   try {
     await requireAdmin();
+    const meterNumber = parseInput(meterNumberSchema, meterNumberInput);
     await prisma.electricMeter.create({
       data: {
         meterNumber,
@@ -23,9 +26,12 @@ export const createMeter = async (
   }
 };
 
-export const removeMeter = async (meterId: string): Promise<ActionResult> => {
+export const removeMeter = async (
+  meterIdInput: string,
+): Promise<ActionResult> => {
   try {
     await requireAdmin();
+    const meterId = parseInput(meterIdSchema, meterIdInput);
     const roomUsingMeter = await prisma.room.findMany({
       where: { meterId },
       select: { roomNumber: true },

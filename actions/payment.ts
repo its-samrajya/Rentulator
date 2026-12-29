@@ -2,11 +2,13 @@
 
 import { requireAdmin, ValidationError } from "@/lib/auth/guards";
 import { handleError } from "@/lib/auth/handleError";
+import { parseInput } from "@/lib/parseInput";
+import { createPaymentSchema } from "@/types/adminSchemas";
 import prisma from "@/lib/prisma";
-import { ActionResult, fail, okMessage } from "@/lib/result";
+import { ActionResult, okMessage } from "@/lib/result";
 import { revalidatePath } from "next/cache";
 
-export const createPayment = async (data: {
+export const createPayment = async (input: {
   invoiceId: string;
   amount: number;
   note?: string;
@@ -14,10 +16,7 @@ export const createPayment = async (data: {
 }): Promise<ActionResult> => {
   try {
     await requireAdmin();
-
-    if (!Number.isFinite(data.amount) || data.amount <= 0) {
-      return fail("Amount must be greater than zero.");
-    }
+    const data = parseInput(createPaymentSchema, input);
 
     await prisma.$transaction(
       async (tx) => {
@@ -53,7 +52,7 @@ export const createPayment = async (data: {
           data: {
             invoiceId: data.invoiceId,
             amount: data.amount,
-            note: data.note,
+            note: data.note ?? null,
             paidAt: data.paidAt ?? new Date(),
           },
         });

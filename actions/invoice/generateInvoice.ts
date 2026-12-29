@@ -2,6 +2,8 @@
 
 import { requireAdmin, ValidationError } from "@/lib/auth/guards";
 import { handleError } from "@/lib/auth/handleError";
+import { parseInput } from "@/lib/parseInput";
+import { generateInvoiceSchema } from "@/types/adminSchemas";
 import prisma from "@/lib/prisma";
 import { fail, okMessage } from "@/lib/result";
 import NepaliDate from "nepali-datetime";
@@ -10,9 +12,10 @@ interface Props {
   tenantId: string;
 }
 
-export const generateInvoice = async ({ tenantId }: Props) => {
+export const generateInvoice = async (input: Props) => {
   try {
     await requireAdmin();
+    const { tenantId } = parseInput(generateInvoiceSchema, input);
     const setting = await prisma.setting.findFirst();
     if (!setting) return fail("Settings not configured");
 

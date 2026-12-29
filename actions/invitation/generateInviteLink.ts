@@ -1,15 +1,18 @@
 "use server";
 import { requireAdmin } from "@/lib/auth/guards";
 import { handleError } from "@/lib/auth/handleError";
+import { parseInput } from "@/lib/parseInput";
+import { tenantIdSchema } from "@/types/adminSchemas";
 import prisma from "@/lib/prisma";
 import { ActionResult, ok } from "@/lib/result";
 import crypto from "crypto";
 import { revalidatePath } from "next/cache";
 export const generateInviteLink = async (
-  tenantId: string,
+  tenantIdInput: string,
 ): Promise<ActionResult<{ link: string }>> => {
   try {
     await requireAdmin();
+    const tenantId = parseInput(tenantIdSchema, tenantIdInput);
     const token = crypto.randomBytes(24).toString("hex");
     const expirty = new Date(Date.now() + 1000 * 60 * 60 * 24 * 3);
 

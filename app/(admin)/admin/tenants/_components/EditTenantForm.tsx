@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import NepaliDate from "nepali-datetime";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 interface RoomOption {
   id: string;
@@ -78,7 +79,10 @@ export const EditTenantForm = ({
 
     setLoading(false);
     if (result.success) {
+      toast.success(result.message);
       onOpenChange(false);
+    } else {
+      toast.error(result.message);
     }
   };
 

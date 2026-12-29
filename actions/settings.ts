@@ -1,23 +1,19 @@
 "use server";
 import { requireAdmin } from "@/lib/auth/guards";
 import { handleError } from "@/lib/auth/handleError";
+import { parseInput } from "@/lib/parseInput";
+import { updateSettingsSchema } from "@/types/adminSchemas";
 import prisma from "@/lib/prisma";
-import { ActionResult, fail, okMessage } from "@/lib/result";
+import { ActionResult, okMessage } from "@/lib/result";
 import { revalidatePath } from "next/cache";
 
-export const updateSettings = async (data: {
+export const updateSettings = async (input: {
   electricRate: number;
   dueDate: number;
 }): Promise<ActionResult> => {
   try {
     await requireAdmin();
-    const { electricRate, dueDate } = data;
-    if (!Number.isInteger(electricRate) || electricRate <= 0) {
-      return fail("Invalid rate");
-    }
-    if (!Number.isInteger(dueDate) || dueDate < 1 || dueDate > 30) {
-      return fail("Invalid date");
-    }
+    const { electricRate, dueDate } = parseInput(updateSettingsSchema, input);
 
     const existingSettings = await prisma.setting.findFirst();
 

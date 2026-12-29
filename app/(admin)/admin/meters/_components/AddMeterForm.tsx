@@ -22,8 +22,12 @@ export const AddMeterForm = () => {
       const meterNumber = (
         form.elements.namedItem("meterNumber") as HTMLInputElement
       ).value;
-      await createMeter(meterNumber);
-      toast.success("Meter created successfully");
+      const result = await createMeter(meterNumber);
+      if (!result.success) {
+        toast.error(result.message);
+        return;
+      }
+      toast.success(result.message);
       setOpen(false);
     } catch (error) {
       console.error(error);
