@@ -40,3 +40,21 @@ export const getNepaliMonthDateRange = (
   const end = new NepaliDate(nextYear, nextMonth - 1, 1).getDateObject();
   return { start, end };
 };
+
+export const getNepaliYearMonth = (
+  date: Date,
+): { year: number; month: number } => {
+  const nepaliDate = new NepaliDate(date);
+  return { year: nepaliDate.getYear(), month: nepaliDate.getMonth() + 1 };
+};
+
+// The due date falls in the month after the billed one
+export const getNepaliDueDate = (
+  year: number,
+  month: number,
+  dueDay: number,
+): Date => {
+  const dueMonth = month === 12 ? 1 : month + 1;
+  const dueYear = month === 12 ? year + 1 : year;
+  return new NepaliDate(dueYear, dueMonth - 1, dueDay).getDateObject();
+};

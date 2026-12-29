@@ -6,6 +6,7 @@ import { parseInput } from "@/lib/parseInput";
 import { createElectricBillSchema } from "@/types/adminSchemas";
 import prisma from "@/lib/prisma";
 import { okMessage } from "@/lib/result";
+import { formatNepaliDate } from "@/utils/nepaliDate";
 
 interface Props {
   meterId: string;
@@ -20,52 +21,69 @@ export const createElectricBill = async (input: Props) => {
       createElectricBillSchema,
       input,
     );
-    return await prisma.$transaction(async (tx) => {
-      const setting = await tx.setting.findFirst();
-      if (!setting) throw new ValidationError("Settings not configured");
+    return await prisma.$transaction(
+      async (tx) => {
+        // Two readings for the same meter must not be saved at the same moment
+        await tx.$queryRaw`SELECT id FROM "ElectricMeter" WHERE id = ${meterId} FOR UPDATE`;
 
-      const previousReading = await tx.electricReading.findFirst({
-        where: { meterId, readingDate: { lt: readingDate } },
-        orderBy: { readingDate: "desc" },
-      });
+        const setting = await tx.setting.findFirst();
+        if (!setting) throw new ValidationError("Settings not configured");
 
-      await tx.electricReading.create({
-        data: {
-          meterId,
-          readingDate,
-          currentReading,
-        },
-      });
+        // A bill made from a late reading would charge the same units twice
+        const newerReading = await tx.electricReading.findFirst({
+          where: { meterId, readingDate: { gte: readingDate } },
+          orderBy: { readingDate: "desc" },
+        });
+        if (newerReading) {
+          throw new ValidationError(
+            `This meter already has a reading for ${formatNepaliDate(newerReading.readingDate)}. Enter a later date`,
+          );
+        }
 
-      if (!previousReading)
-        return okMessage(
-          "First reading saved bill will be generated next month",
-        );
+        const previousReading = await tx.electricReading.findFirst({
+          where: { meterId, readingDate: { lt: readingDate } },
+          orderBy: { readingDate: "desc" },
+        });
 
-      if (currentReading < previousReading.currentReading) {
-        throw new ValidationError(
-          `Current reading (${currentReading}) is less than previous reading (${previousReading.currentReading})`,
-        );
-      }
+        await tx.electricReading.create({
+          data: {
+            meterId,
+            readingDate,
+            currentReading,
+          },
+        });
 
-      const unitsConsumed = currentReading - previousReading.currentReading;
-      const totalElectricAmount = unitsConsumed * setting.electricRate;
+        if (!previousReading)
+          return okMessage(
+            "First reading saved bill will be generated next month",
+          );
 
-      await tx.electricBill.create({
-        data: {
-          meterId,
-          unitsConsumed,
-          totalAmount: totalElectricAmount,
-          previousReading: previousReading.currentReading,
-          currentReading,
-          ratePerUnit: setting.electricRate,
-          fromDate: previousReading.readingDate,
-          toDate: readingDate,
-        },
-      });
+        if (currentReading < previousReading.currentReading) {
+          throw new ValidationError(
+            `Current reading (${currentReading}) is less than previous reading (${previousReading.currentReading})`,
+          );
+        }
 
-      return okMessage("Bill created successfully");
-    });
+        const unitsConsumed = currentReading - previousReading.currentReading;
+        const totalElectricAmount = unitsConsumed * setting.electricRate;
+
+        await tx.electricBill.create({
+          data: {
+            meterId,
+            unitsConsumed,
+            totalAmount: totalElectricAmount,
+            previousReading: previousReading.currentReading,
+            currentReading,
+            ratePerUnit: setting.electricRate,
+            fromDate: previousReading.readingDate,
+            toDate: readingDate,
+          },
+        });
+
+        return okMessage("Bill created successfully");
+      },
+      { maxWait: 10_000, timeout: 20_000 },
+    );
   } catch (error) {
     return handleError(error);
   }

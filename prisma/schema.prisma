@@ -173,6 +173,8 @@ model ElectricReading {
   updatedAt DateTime @updatedAt
 
   electricMeter ElectricMeter? @relation(fields: [meterId], references: [id])
+
+  @@unique([meterId, readingDate])
 }
 
 model ElectricBill {
@@ -198,6 +200,7 @@ model Invoice {
   tenantId     String
   totalAmount  Int
   dueDate      DateTime
+  billingMonth String? // Nepali month such as "2083-09". Empty on invoices made before this column
   electricBill ElectricBill[]
   status       PaymentStatus  @default(PENDING)
 
@@ -208,6 +211,7 @@ model Invoice {
   payments       Payment[]
   paymentIntents PaymentIntent[]
 
+  @@unique([tenantId, billingMonth])
   @@map("invoices")
 }
 

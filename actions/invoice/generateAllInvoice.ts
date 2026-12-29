@@ -42,25 +42,28 @@ export const generateAllInvoice = async (): Promise<
     // generateInvoice returns its failures instead of throwing them
     for (const tenant of tenants) {
       const result = await generateInvoice({ tenantId: tenant.id });
-      if (result.success) {
-        created++;
-      } else {
-        failed.push({
-          tenantId: tenant.id,
-          name: tenant.name,
-          reason: result.message ?? "Unknown error",
-        });
+      if (result.success) created += result.data.created;
+
+      const reason = result.success
+        ? result.data.problem
+        : (result.message ?? "Unknown error");
+      if (reason) {
+        failed.push({ tenantId: tenant.id, name: tenant.name, reason });
       }
     }
     revalidatePath("/admin/invoice");
     revalidatePath("/");
+
+    if (created === 0 && failed.length === 0) {
+      return fail("No pending bills to invoice");
+    }
 
     const createdText = `${created} ${created === 1 ? "invoice" : "invoices"} created`;
     return ok(
       { created, failed },
       failed.length === 0
         ? createdText
-        : `${createdText}, ${failed.length} failed`,
+        : `${createdText}, ${failed.length} ${failed.length === 1 ? "needs" : "need"} attention`,
     );
   } catch (error) {
     return handleError(error);

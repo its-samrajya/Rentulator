@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/table";
 import getCurrentTenant from "@/lib/auth/currentTenant";
 import { getPaidInvoicesByTenantId } from "@/lib/queries/invoice";
+import { getInvoiceMonth } from "@/utils/getInvoiceUtils";
 import { formatNepaliDate } from "@/utils/nepaliDate";
 import { LayoutList } from "lucide-react";
 import { Fragment } from "react";
@@ -75,7 +76,7 @@ const InvoicesPage = async () => {
                 <Fragment key={invoice.id}>
                   <TableRow className="border-border/60 hover:bg-muted/30">
                     <TableCell className="px-4 py-4 font-medium text-foreground">
-                      {formatNepaliDate(invoice.electricBill[0].toDate, "MMMM")}
+                      {getInvoiceMonth(invoice)}
                     </TableCell>
                     <TableCell className="px-4 py-4 text-right font-mono text-sm font-semibold tabular-nums">
                       Rs. {invoice.totalAmount}
@@ -134,7 +135,7 @@ const InvoicesPage = async () => {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-foreground">
-                    {formatNepaliDate(invoice.electricBill[0].toDate, "MMMM")}
+                    {getInvoiceMonth(invoice)}
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     PaidAt: {formatNepaliDate(invoice.payments[0]?.paidAt)}

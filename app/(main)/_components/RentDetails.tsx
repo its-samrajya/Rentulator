@@ -3,7 +3,7 @@ import { createEsewaCheckoutSession } from "@/actions/esewa/checkout";
 import { Button } from "@/components/ui/button";
 import { submitToEsewa } from "@/lib/esewa/submitToEsewa";
 import { TenantWithRooms, unpaidInvoicesType } from "@/lib/types";
-import { getPaidAmount, getRemaining } from "@/utils/getInvoiceUtils";
+import { getInvoiceMonth, getPaidAmount, getRemaining } from "@/utils/getInvoiceUtils";
 import { formatNepaliDate } from "@/utils/nepaliDate";
 import { CalendarDays, MessageCircle, ReceiptText, Zap } from "lucide-react";
 import Link from "next/link";
@@ -32,8 +32,6 @@ const RentDetails = ({ unpaidInvoices, tenant, payments }: Props) => {
 
   const latestInvoice = unpaidInvoices.at(0);
   const alreadyPaid = latestInvoice ? getPaidAmount(latestInvoice) : 0;
-
-  const billDate = latestInvoice?.electricBill.at(0)?.toDate;
 
   const totalRent = tenant.occupancies.reduce(
     (sum, occupancy) => sum + occupancy.room.price,
@@ -78,7 +76,7 @@ const RentDetails = ({ unpaidInvoices, tenant, payments }: Props) => {
             <div className="flex items-center justify-between gap-4 border-t border-border/60 py-3">
               <p className="text-sm text-muted-foreground">Month</p>
               <p className="text-lg font-semibold tracking-tight">
-                {billDate ? formatNepaliDate(billDate, "MMMM") : "—"}
+                {getInvoiceMonth(latestInvoice)}
               </p>
             </div>
 
