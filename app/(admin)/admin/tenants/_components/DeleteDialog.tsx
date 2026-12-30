@@ -44,10 +44,11 @@ export const DeleteTenantDialog = ({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete {tenantName}?</AlertDialogTitle>
+          <AlertDialogTitle>Remove {tenantName} from all rooms?</AlertDialogTitle>
           <AlertDialogDescription>
-            This will permanently remove {tenantName} and free up any rooms they
-            currently occupy. This action cannot be undone.
+            This will move {tenantName} out today and free up their rooms. Their
+            details, invoices and payments are kept, and their login (if they
+            have one) still works. You can assign rooms again later from Edit.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
