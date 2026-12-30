@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { auth } from "@/auth";
+import { hashToken } from "@/lib/auth/hashToken";
 import prisma from "@/lib/prisma";
 import { ClaimButton } from "./ClaimButton";
 
@@ -16,7 +17,7 @@ const ClaimPage = async ({ params }: Props) => {
   const session = await auth();
 
   const tenant = await prisma.tenant.findUnique({
-    where: { inviteToken: token },
+    where: { inviteToken: hashToken(token) },
   });
 
   if (!tenant) {

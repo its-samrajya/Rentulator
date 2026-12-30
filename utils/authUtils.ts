@@ -1,4 +1,5 @@
 import prisma from "../lib/prisma";
+import { hashToken } from "../lib/auth/hashToken";
 //this auth is for db
 export const getUserByEmail = async (email: string) => {
   try {
@@ -30,7 +31,7 @@ export const getVerificationTokenByToken = async (token: string) => {
   try {
     const verificationToken = await prisma.verificationToken.findUnique({
       where: {
-        token,
+        token: hashToken(token),
       },
     });
     return verificationToken;
@@ -68,7 +69,7 @@ export const getPasswordResetTokenByToken = async (token: string) => {
   try {
     const passwordResetToken = await prisma.passwordResetToken.findUnique({
       where: {
-        token,
+        token: hashToken(token),
       },
     });
     return passwordResetToken;

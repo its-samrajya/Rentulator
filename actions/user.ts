@@ -233,18 +233,25 @@ export async function verificationAction(
   const existingUser = await getUserByEmail(existingToken.email);
   if (!existingUser) return { success: false, error: "Email does not exist" };
 
-  await prisma.user.update({
-    where: {
-      id: existingUser.id,
-    },
-    data: {
-      emailVerified: new Date(),
-      email: existingToken.email,
-    },
-  });
+  const isVerified = await prisma.$transaction(
+    async (tx) => {
+      const used = await tx.verificationToken.deleteMany({
+        where: { id: existingToken.id },
+      });
+      if (used.count === 0) return false;
 
-  await prisma.verificationToken.delete({
-    where: { id: existingToken.id },
-  });
+      await tx.user.update({
+        where: { id: existingUser.id },
+        data: {
+          emailVerified: new Date(),
+          email: existingToken.email,
+        },
+      });
+      return true;
+    },
+    { maxWait: 10_000, timeout: 20_000 },
+  );
+  if (!isVerified) return { success: false, error: "Token does not exist" };
+
   return { success: true, message: "Email verified" };
 }

@@ -41,18 +41,22 @@ export const newPasswordAction = async (
 
   const hashedPassword = await bcrypt.hash(password, 10);
 
-  await prisma.user.update({
-    where: {
-      id: existingUser.id,
-    },
-    data: {
-      password: hashedPassword,
-    },
-  });
+  const isUpdated = await prisma.$transaction(
+    async (tx) => {
+      const used = await tx.passwordResetToken.deleteMany({
+        where: { id: existingToken.id },
+      });
+      if (used.count === 0) return false;
 
-  await prisma.passwordResetToken.delete({
-    where: { id: existingToken.id },
-  });
+      await tx.user.update({
+        where: { id: existingUser.id },
+        data: { password: hashedPassword },
+      });
+      return true;
+    },
+    { maxWait: 10_000, timeout: 20_000 },
+  );
+  if (!isUpdated) return { success: false, error: "Invalid token" };
 
   // Lets an owner who was locked out log in straight away
   await clearPasswordAttempts(

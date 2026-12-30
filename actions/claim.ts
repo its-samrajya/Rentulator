@@ -1,6 +1,7 @@
 "use server";
 
 import { auth, signIn } from "@/auth";
+import { hashToken } from "@/lib/auth/hashToken";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 
@@ -13,7 +14,7 @@ export const claimTenantAccount = async (token: string) => {
   }
 
   const tenant = await prisma.tenant.findUnique({
-    where: { inviteToken: token },
+    where: { inviteToken: hashToken(token) },
   });
 
   if (!tenant) {

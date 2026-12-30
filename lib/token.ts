@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { v4 as uuidv4 } from "uuid";
 import prisma from "./prisma";
+import { hashToken } from "./auth/hashToken";
 import {
   getPasswordResetTokenByEmail,
   getTwoFactorTokenByEmail,
@@ -17,14 +18,14 @@ export const generateVerificationToken = async (email: string) => {
       where: { id: existingToken.id },
     });
   }
-  const verificationToken = await prisma.verificationToken.create({
+  await prisma.verificationToken.create({
     data: {
       email,
-      token,
+      token: hashToken(token),
       expires,
     },
   });
-  return verificationToken;
+  return { email, token };
 };
 
 export const generatePasswordResetToken = async (email: string) => {
@@ -39,15 +40,15 @@ export const generatePasswordResetToken = async (email: string) => {
       },
     });
   }
-  const resetToken = await prisma.passwordResetToken.create({
+  await prisma.passwordResetToken.create({
     data: {
       email,
-      token,
+      token: hashToken(token),
       expires,
     },
   });
 
-  return resetToken;
+  return { email, token };
 };
 
 //2fa

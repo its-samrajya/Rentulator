@@ -1,5 +1,6 @@
 "use server";
 import { requireAdmin } from "@/lib/auth/guards";
+import { hashToken } from "@/lib/auth/hashToken";
 import { handleError } from "@/lib/auth/handleError";
 import { parseInput } from "@/lib/parseInput";
 import { tenantIdSchema } from "@/types/adminSchemas";
@@ -21,7 +22,7 @@ export const generateInviteLink = async (
         id: tenantId,
       },
       data: {
-        inviteToken: token,
+        inviteToken: hashToken(token),
         inviteTokenExpiry: expirty,
       },
     });
