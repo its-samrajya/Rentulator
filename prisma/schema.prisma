@@ -146,7 +146,7 @@ model Occupancy {
   moveOutDate DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
-  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   room        Room      @relation(fields: [roomId], references: [id])
 
   @@map("occupancies")
@@ -207,7 +207,7 @@ model Invoice {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   payments       Payment[]
   paymentIntents PaymentIntent[]
 
@@ -224,7 +224,7 @@ model Payment {
   esewaTransactionUuid String?  @unique
   esewaRefId           String?
   createdAt            DateTime @default(now())
-  invoice              Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoice              Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
 
   @@map("payments")
 }
