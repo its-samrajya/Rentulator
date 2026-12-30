@@ -7,6 +7,7 @@ import RentDetails from "./_components/RentDetails";
 import { redirect } from "next/navigation";
 import UnpaidInvoices from "./_components/UnpaidInvoices";
 import { getRecentPaymentByTenant } from "@/lib/queries/payment";
+import { getLandlordContact } from "@/lib/queries/setting";
 import { getRemaining } from "@/utils/getInvoiceUtils";
 
 export const metadata: Metadata = {
@@ -40,6 +41,7 @@ const Home = async () => {
   );
 
   const getRecentPayments = await getRecentPaymentByTenant(tenant.id);
+  const landlord = await getLandlordContact();
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
@@ -53,6 +55,7 @@ const Home = async () => {
         unpaidInvoices={unpaidInvoices}
         tenant={tenant}
         payments={getRecentPayments}
+        landlord={landlord}
       />
       <UnpaidInvoices tenantId={tenant.id} />
     </div>

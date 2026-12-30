@@ -17,7 +17,13 @@ import { useState, useTransition } from "react";
 import { toast } from "react-toastify";
 
 interface Props {
-  settings: { electricRate: number; dueDate: number; updatedAt: Date | null };
+  settings: {
+    electricRate: number;
+    dueDate: number;
+    landlordName: string;
+    landlordPhone: string;
+    updatedAt: Date | null;
+  };
 }
 
 // Some Nepali months have only 29 days
@@ -28,17 +34,23 @@ export const EditForm = ({ settings }: Props) => {
     String(settings.electricRate),
   );
   const [dueDate, setDueDate] = useState(settings.dueDate);
+  const [landlordName, setLandlordName] = useState(settings.landlordName);
+  const [landlordPhone, setLandlordPhone] = useState(settings.landlordPhone);
   const [isPending, startTransition] = useTransition();
 
   const isDirty =
     Number(electricRate) !== settings.electricRate ||
-    dueDate !== settings.dueDate;
+    dueDate !== settings.dueDate ||
+    landlordName !== settings.landlordName ||
+    landlordPhone !== settings.landlordPhone;
 
   const handleSave = () => {
     startTransition(async () => {
       const result = await updateSettings({
         electricRate: Number(electricRate),
         dueDate,
+        landlordName,
+        landlordPhone,
       });
       if (result.success) toast.success(result.message);
       else toast.error(result.message);
@@ -70,7 +82,7 @@ export const EditForm = ({ settings }: Props) => {
         </div>
       </section>
 
-      <section className="py-5 sm:py-6">
+      <section className="border-b border-slate-100 py-5 sm:py-6">
         <h3 className="text-sm font-semibold text-slate-900">Billing</h3>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
           <div className="max-w-md">
@@ -97,6 +109,40 @@ export const EditForm = ({ settings }: Props) => {
               ))}
             </SelectContent>
           </Select>
+        </div>
+      </section>
+
+      <section className="py-5 sm:py-6">
+        <h3 className="text-sm font-semibold text-slate-900">
+          Landlord contact
+        </h3>
+        <p className="mt-1 text-xs text-slate-500">
+          Tenants see this on their home page. Leave both empty to hide it.
+        </p>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+          <Label htmlFor="landlordName">Name</Label>
+          <Input
+            id="landlordName"
+            type="text"
+            maxLength={100}
+            value={landlordName}
+            onChange={(event) => setLandlordName(event.target.value)}
+            disabled={isPending}
+            className="w-full font-medium sm:w-64"
+          />
+        </div>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+          <Label htmlFor="landlordPhone">WhatsApp number</Label>
+          <Input
+            id="landlordPhone"
+            type="tel"
+            maxLength={20}
+            placeholder="98XXXXXXXX"
+            value={landlordPhone}
+            onChange={(event) => setLandlordPhone(event.target.value)}
+            disabled={isPending}
+            className="w-full font-medium tabular-nums sm:w-64"
+          />
         </div>
       </section>
 

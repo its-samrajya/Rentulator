@@ -10,25 +10,31 @@ import { revalidatePath } from "next/cache";
 export const updateSettings = async (input: {
   electricRate: number;
   dueDate: number;
+  landlordName: string;
+  landlordPhone: string;
 }): Promise<ActionResult> => {
   try {
     await requireAdmin();
-    const { electricRate, dueDate } = parseInput(updateSettingsSchema, input);
+    const { electricRate, dueDate, landlordName, landlordPhone } = parseInput(
+      updateSettingsSchema,
+      input,
+    );
+    const data = {
+      electricRate,
+      dueDate,
+      landlordName: landlordName || null,
+      landlordPhone: landlordPhone || null,
+    };
 
     const existingSettings = await prisma.setting.findFirst();
 
     if (existingSettings) {
       await prisma.setting.update({
         where: { id: existingSettings.id },
-        data: {
-          electricRate,
-          dueDate,
-        },
+        data,
       });
     } else {
-      await prisma.setting.create({
-        data: { electricRate, dueDate },
-      });
+      await prisma.setting.create({ data });
     }
 
     revalidatePath("/admin/settings");

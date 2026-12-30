@@ -37,7 +37,10 @@ export const meterNumberSchema = requiredText("Meter number", 50);
 export const createTenantSchema = z.object({
   name: requiredText("Name", 100),
   phone,
-  email: z.email("Please enter a valid email address").or(z.literal("")).nullish(),
+  email: z
+    .email("Please enter a valid email address")
+    .or(z.literal(""))
+    .nullish(),
   moveInDate: date("Move-in date"), // may be in the future, for tenants added early
   roomId: id("Room").or(z.literal("")).nullish(),
 });
@@ -64,13 +67,36 @@ export const createElectricBillSchema = z.object({
 export const createPaymentSchema = z.object({
   invoiceId: id("Invoice"),
   amount: wholeNumber("Amount", 1),
-  note: z.string("Method must be text").max(200, "Method is too long").nullish(),
+  note: z
+    .string("Method must be text")
+    .max(200, "Method is too long")
+    .nullish(),
   paidAt: pastDate("Payment date").nullish(),
 });
 
 export const generateInvoiceSchema = z.object({ tenantId: tenantIdSchema });
 
-export const updateSettingsSchema = z.object({
-  electricRate: wholeNumber("Electric rate", 1),
-  dueDate: wholeNumber("Due day", 1).max(29, "Due day must be 29 or less"),
-});
+const landlordPhone = z
+  .string("Landlord phone must be text")
+  .transform((value) =>
+    value.replace(/[\s-]/g, "").replace(/^(\+977|977)(?=\d{10}$)/, ""),
+  )
+  .refine(
+    (value) => value === "" || /^9[78]\d{8}$/.test(value),
+    "Enter a 10-digit mobile number starting with 97 or 98",
+  );
+
+export const updateSettingsSchema = z
+  .object({
+    electricRate: wholeNumber("Electric rate", 1),
+    dueDate: wholeNumber("Due day", 1).max(29, "Due day must be 29 or less"),
+    landlordName: z
+      .string("Landlord name must be text")
+      .trim()
+      .max(100, "Landlord name is too long"),
+    landlordPhone,
+  })
+  .refine(
+    (data) => Boolean(data.landlordName) === Boolean(data.landlordPhone),
+    "Fill in both the landlord name and phone, or leave both empty",
+  );

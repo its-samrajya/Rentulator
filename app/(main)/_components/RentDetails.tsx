@@ -3,7 +3,11 @@ import { createEsewaCheckoutSession } from "@/actions/esewa/checkout";
 import { Button } from "@/components/ui/button";
 import { submitToEsewa } from "@/lib/esewa/submitToEsewa";
 import { TenantWithRooms, unpaidInvoicesType } from "@/lib/types";
-import { getInvoiceMonth, getPaidAmount, getRemaining } from "@/utils/getInvoiceUtils";
+import {
+  getInvoiceMonth,
+  getPaidAmount,
+  getRemaining,
+} from "@/utils/getInvoiceUtils";
 import { formatNepaliDate } from "@/utils/nepaliDate";
 import { CalendarDays, MessageCircle, ReceiptText, Zap } from "lucide-react";
 import Link from "next/link";
@@ -12,9 +16,12 @@ import { toast } from "react-toastify";
 import RecentPayments from "./RecentPayments";
 import { SectionCard, SectionHeader } from "./ui/section-card";
 
-const LANDLORD_NAME = "Samrajya Bhari";
-const LANDLORD_PHONE_DISPLAY = "+977 9817511743";
-const LANDLORD_WHATSAPP_URL = "https://wa.me/9779817511743";
+const getInitials = (name: string) => {
+  const words = name.split(/\s+/).filter(Boolean);
+  const letters =
+    words.length > 1 ? [words[0], words[words.length - 1]] : words;
+  return letters.map((word) => Array.from(word)[0].toUpperCase()).join("");
+};
 
 interface Props {
   unpaidInvoices: unpaidInvoicesType;
@@ -25,9 +32,10 @@ interface Props {
     paidAt: Date;
     note: string | null;
   }[];
+  landlord: { name: string; phone: string } | null;
 }
 
-const RentDetails = ({ unpaidInvoices, tenant, payments }: Props) => {
+const RentDetails = ({ unpaidInvoices, tenant, payments, landlord }: Props) => {
   const [isPaying, setIsPaying] = useState(false);
 
   const latestInvoice = unpaidInvoices.at(0);
@@ -206,35 +214,37 @@ const RentDetails = ({ unpaidInvoices, tenant, payments }: Props) => {
 
       {/* Right column: Landlord Contact + Recent Payments stacked */}
       <div className="grid gap-4">
-        <SectionCard className="p-5 sm:p-6">
-          <SectionHeader icon={MessageCircle} title="Landlord Contact" />
-          <div className="mt-5 flex items-center gap-3">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground ring-1 ring-border">
-              SM
+        {landlord && (
+          <SectionCard className="p-5 sm:p-6">
+            <SectionHeader icon={MessageCircle} title="Landlord Contact" />
+            <div className="mt-5 flex items-center gap-3">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground ring-1 ring-border">
+                {getInitials(landlord.name)}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-base font-semibold text-primary">
+                  {landlord.name}
+                </p>
+                <p className="truncate font-mono text-sm text-muted-foreground">
+                  +977 {landlord.phone}
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="truncate text-base font-semibold text-primary">
-                {LANDLORD_NAME}
-              </p>
-              <p className="truncate font-mono text-sm text-muted-foreground">
-                {LANDLORD_PHONE_DISPLAY}
-              </p>
-            </div>
-          </div>
-          <Button
-            variant="outline"
-            asChild
-            className="mt-4 h-11 w-full cursor-pointer rounded-xl border-primary/30 text-primary hover:bg-primary/5 hover:text-primary"
-          >
-            <Link
-              target="_blank"
-              rel="noopener noreferrer"
-              href={LANDLORD_WHATSAPP_URL}
+            <Button
+              variant="outline"
+              asChild
+              className="mt-4 h-11 w-full cursor-pointer rounded-xl border-primary/30 text-primary hover:bg-primary/5 hover:text-primary"
             >
-              Message on Whatsapp
-            </Link>
-          </Button>
-        </SectionCard>
+              <Link
+                target="_blank"
+                rel="noopener noreferrer"
+                href={`https://wa.me/977${landlord.phone}`}
+              >
+                Message on Whatsapp
+              </Link>
+            </Button>
+          </SectionCard>
+        )}
 
         <RecentPayments payments={payments} />
       </div>

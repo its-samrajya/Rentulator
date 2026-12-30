@@ -11,6 +11,8 @@ const Settings = async () => {
 	const settings = {
 		electricRate: setting?.electricRate ?? 0,
 		dueDate: setting?.dueDate ?? 5,
+		landlordName: setting?.landlordName ?? "",
+		landlordPhone: setting?.landlordPhone ?? "",
 		updatedAt: setting?.updatedAt ?? null,
 	};
 	return (

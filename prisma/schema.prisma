@@ -1,7 +1,7 @@
 generator client {
   provider        = "prisma-client"
   output          = "../app/generated/prisma"
-  previewFeatures = ["strictUndefinedChecks"] 
+  previewFeatures = ["strictUndefinedChecks"]
 }
 
 datasource db {
@@ -246,9 +246,11 @@ model PaymentIntent {
 }
 
 model Setting {
-  id           String   @id @default(cuid())
-  electricRate Int
-  dueDate      Int
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            String   @id @default(cuid())
+  electricRate  Int
+  dueDate       Int
+  landlordName  String? 
+  landlordPhone String? 
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
