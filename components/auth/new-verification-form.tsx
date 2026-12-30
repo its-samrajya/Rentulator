@@ -27,8 +27,6 @@ export default function NewVerificationForm() {
     handleSubmit();
   }, [handleSubmit]);
 
-  console.log(error);
-
   return (
     <div className="h-screen w-full flex items-center justify-center p-4">
       <div className="w-100 rounded-lg bg-white p-8 shadow-lg flex flex-col items-center">

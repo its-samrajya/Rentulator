@@ -42,10 +42,8 @@ export function ResetForm({
   const onSubmit = async (data: ResetFormData) => {
     setLoginError("");
     setLoginSuccess("");
-    console.log(data);
     try {
       const res = await resetAction(data);
-      console.log(res);
       if (!res) return;
       if (!res.success) return setLoginError(res.error);
       setLoginSuccess(res.message);
