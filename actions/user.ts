@@ -30,6 +30,8 @@ import {
 } from "@/lib/mail";
 
 const MAX_CODE_ATTEMPTS = 5;
+const EMAIL_NOT_SENT =
+  "We couldn't send the email. Please try again later.";
 
 //registerAction
 type registerProps = z.infer<typeof registerSchema>;
@@ -115,10 +117,11 @@ export const loginAction = async (
     const verificationToken = await generateVerificationToken(
       existingUser.email,
     );
-    await sendVerificationEmail(
+    const isSent = await sendVerificationEmail(
       verificationToken.email,
       verificationToken.token,
     );
+    if (!isSent) return { success: false, error: EMAIL_NOT_SENT };
     return { success: true, message: "Confirmation email sent successfully" };
   }
 
@@ -182,7 +185,11 @@ export const loginAction = async (
         return { success: false, error: tooManyAttempts(emailWait) };
 
       const twoFactorToken = await generateTwoFactorToken(existingUser.email);
-      await sendTwoFactorTokenEmail(twoFactorToken.email, twoFactorToken.token);
+      const isSent = await sendTwoFactorTokenEmail(
+        twoFactorToken.email,
+        twoFactorToken.token,
+      );
+      if (!isSent) return { success: false, error: EMAIL_NOT_SENT };
       //@ts-ignore
       return { twoFactor: true };
     }
