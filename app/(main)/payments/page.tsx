@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import {
   Table,
   TableBody,
@@ -22,14 +23,7 @@ export const metadata: Metadata = {
 
 export default async function HistoryPage() {
   const tenantId = await getCurrentTenant();
-  if (!tenantId)
-    return (
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-center px-4 py-16 sm:px-6 lg:px-8">
-        <p className="text-center text-base text-muted-foreground sm:text-lg">
-          You are not authorized
-        </p>
-      </div>
-    );
+  if (!tenantId) redirect("/no-access");
 
   const payments = await getPaymentsByTenant(tenantId.id);
   if (!payments) {

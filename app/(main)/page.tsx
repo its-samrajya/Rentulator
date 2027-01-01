@@ -28,12 +28,7 @@ const Home = async () => {
       },
     },
   });
-  if (!tenant)
-    return (
-      <p className="px-4 py-16 text-center text-muted-foreground">
-        You are not authorized
-      </p>
-    );
+  if (!tenant) redirect("/no-access");
 
   const unpaidInvoices = await getUnpaidInvoicesByTenantId(tenant.id);
   const totalPendingAmount = unpaidInvoices.reduce(
