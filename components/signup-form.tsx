@@ -73,7 +73,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                 {...register("fullName")}
               />
               {errors.fullName && (
-                <p className="text-sm text-red-500 mt-1">
+                <p className="text-sm text-danger mt-1">
                   {errors.fullName.message}
                 </p>
               )}
@@ -88,7 +88,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                 {...register("email")}
               />
               {errors.email && (
-                <p className="text-sm text-red-500 mt-1">
+                <p className="text-sm text-danger mt-1">
                   {errors.email.message}
                 </p>
               )}
@@ -105,15 +105,15 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                 />
                 <button
                   type="button"
-                  className="absolute   right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground"
                   onClick={() => setShowPassword(!showPassword)}
                   disabled={isSubmitting}
                 >
-                  {showPassword ? <EyeOff size={21} /> : <Eye size={21} />}
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
               {errors.password && (
-                <p className="text-sm text-red-500 mt-1">
+                <p className="text-sm text-danger mt-1">
                   {errors.password.message}
                 </p>
               )}
@@ -137,31 +137,31 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                 <button
                   type="button"
                   // className="absolute   right-1.5 top-1.5 cursor-pointer"
-                  className="absolute   right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   disabled={isSubmitting}
                 >
                   {showConfirmPassword ? (
-                    <EyeOff size={21} />
+                    <EyeOff size={18} />
                   ) : (
-                    <Eye size={21} />
+                    <Eye size={18} />
                   )}
                 </button>
               </div>
               {errors.confirmPassword && (
-                <p className="text-sm text-red-500 mt-1">
+                <p className="text-sm text-danger mt-1">
                   {errors.confirmPassword.message}
                 </p>
               )}
               <FieldDescription>Please confirm your password.</FieldDescription>
             </Field>
             {registrationError && (
-              <p className="text-sm text-red-500 text-center">
+              <p className="text-sm text-danger text-center">
                 {registrationError}
               </p>
             )}
             {registrationSuccess && (
-              <p className="text-sm text-green-500 text-center">
+              <p className="text-sm text-success text-center">
                 {registrationSuccess}
               </p>
             )}
@@ -169,7 +169,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               <Field>
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? (
-                    <span className="h-5 w-5 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
+                    <span className="size-4 rounded-full border-2 border-current border-t-transparent animate-spin"></span>
                   ) : (
                     "Create Account"
                   )}

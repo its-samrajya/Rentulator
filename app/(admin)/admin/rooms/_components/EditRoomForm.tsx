@@ -57,8 +57,8 @@ export const EditRoomForm = ({
         <DialogHeader>
           <DialogTitle>Edit Room</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-2">
-          <div className="flex flex-col gap-1">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Price</label>
             <input
               name="price"
@@ -66,16 +66,16 @@ export const EditRoomForm = ({
               min={0}
               required
               defaultValue={currentPrice}
-              className="border rounded px-3 py-2"
+              className="field-control"
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Meter</label>
             <select
               name="meterId"
               required
               defaultValue={currentMeterId}
-              className="border rounded px-3 py-2"
+              className="field-control"
             >
               {meters.map((meter) => (
                 <option key={meter.id} value={meter.id}>

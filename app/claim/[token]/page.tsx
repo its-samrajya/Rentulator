@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { hashToken } from "@/lib/auth/hashToken";
 import prisma from "@/lib/prisma";
+import { AuthShell, MessageCard } from "@/components/shared/auth-shell";
 import { ClaimButton } from "./ClaimButton";
 
 interface Props {
@@ -21,28 +22,37 @@ const ClaimPage = async ({ params }: Props) => {
   });
 
   if (!tenant) {
-    return <p className="p-6 text-center">This invite link is invalid.</p>;
+    return (
+      <AuthShell>
+        <MessageCard title="This invite link is invalid." />
+      </AuthShell>
+    );
   }
 
   if (!tenant.inviteTokenExpiry || tenant.inviteTokenExpiry < new Date()) {
-    return <p className="p-6 text-center">This invite link has expired.</p>;
+    return (
+      <AuthShell>
+        <MessageCard title="This invite link has expired." />
+      </AuthShell>
+    );
   }
 
   if (tenant.userId) {
     return (
-      <p className="p-6 text-center">This account has already been claimed</p>
+      <AuthShell>
+        <MessageCard title="This account has already been claimed" />
+      </AuthShell>
     );
   }
   return (
-    <div className="flex flex-col items-center gap-4 p-10">
-      <h1 className="text-xl font-semibold">
-        Claiming account for {tenant.name}
-      </h1>
-      <p className="text-muted-foreground text-sm">
-        Sign in with Google to link this account.
-      </p>
-      <ClaimButton token={token} session={!!session} />
-    </div>
+    <AuthShell>
+      <MessageCard
+        title={`Claiming account for ${tenant.name}`}
+        description="Sign in with Google to link this account."
+      >
+        <ClaimButton token={token} session={!!session} />
+      </MessageCard>
+    </AuthShell>
   );
 };
 export default ClaimPage;

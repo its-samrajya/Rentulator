@@ -1,6 +1,7 @@
+import { InvoiceStatusBadge } from "@/components/shared/status-badge";
 import { TenantWithRooms, unpaidInvoicesType } from "@/lib/types";
-import { cn } from "@/lib/utils";
-import { Building2, Clock, DoorOpen, Wallet } from "lucide-react";
+import { getInvoiceMeta } from "@/utils/getInvoiceUtils";
+import { formatNepaliDate } from "@/utils/nepaliDate";
 import { Session } from "next-auth";
 
 type Props = {
@@ -17,81 +18,71 @@ const Info = ({
   totalPendingAmount,
 }: Props) => {
   const hasPending = unpaidInvoices.length > 0;
+  const isOverdue = unpaidInvoices.some(
+    (invoice) => getInvoiceMeta(invoice).isOverdue,
+  );
+  const earliestDueDate = hasPending
+    ? new Date(
+        Math.min(
+          ...unpaidInvoices.map((invoice) =>
+            new Date(invoice.dueDate).getTime(),
+          ),
+        ),
+      )
+    : null;
+
+  const floors = Array.from(
+    new Set(tenant.occupancies.map((occupancy) => occupancy.room.floor)),
+  ).join(", ");
+  const rooms = tenant.occupancies
+    .map((occupancy) => occupancy.room.roomNumber)
+    .join(", ");
+
+  const details = [
+    {
+      label: "Due date",
+      value: earliestDueDate ? formatNepaliDate(earliestDueDate) : "—",
+    },
+    { label: "Room", value: rooms || "—" },
+    { label: "Floor", value: floors || "—" },
+  ];
+
   return (
-    <section className="animate-in overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xs fade-in-0 slide-in-from-bottom-2 duration-500 motion-reduce:animate-none">
-      <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-center lg:gap-10 lg:p-8">
-        <div className="min-w-0">
-          <h1 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl lg:text-4xl">
-            Welcome{" "}
-            <span className="text-primary">
-              {session?.user?.name?.split(" ")[0]}
-            </span>
-          </h1>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-            <span className="inline-flex items-center gap-2">
-              <Building2
-                className="size-4 shrink-0 text-muted-foreground/70"
-                aria-hidden="true"
-              />
-              Floor:{" "}
-              <span className="font-medium text-foreground">
-                {Array.from(
-                  new Set(
-                    tenant.occupancies.map(
-                      (occupancy) => occupancy.room.floor,
-                    ),
-                  ),
-                ).join(", ")}
-              </span>
-            </span>
-            <span
-              aria-hidden="true"
-              className="hidden h-4 w-px bg-border sm:block"
+    <section>
+      <p className="eyebrow mb-2">Home</p>
+      <h1 className="text-2xl leading-8 font-semibold tracking-[-0.04em] text-balance sm:text-[32px] sm:leading-10">
+        Welcome {session?.user?.name?.split(" ")[0]}
+      </h1>
+
+      <div className="mt-6 grid overflow-hidden rounded-xl border bg-card lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <div className="p-5 sm:p-6">
+          <div className="flex items-center gap-3">
+            <p className="text-sm text-muted-foreground">Total amount due</p>
+            <InvoiceStatusBadge
+              status={hasPending ? "PENDING" : "PAID"}
+              isOverdue={isOverdue}
             />
-            <span className="inline-flex items-center gap-2">
-              <DoorOpen
-                className="size-4 shrink-0 text-muted-foreground/70"
-                aria-hidden="true"
-              />
-              Room:{" "}
-              <span className="font-medium text-foreground">
-                {tenant.occupancies
-                  .map((occupancy) => occupancy.room.roomNumber)
-                  .join(", ")}
-              </span>
+          </div>
+          <p className="mt-2 text-4xl font-semibold tracking-[-0.05em] tabular-nums sm:text-5xl">
+            <span className="mr-1.5 text-xl font-medium tracking-normal text-muted-foreground">
+              Rs.
             </span>
-          </div>
+            {totalPendingAmount.toLocaleString()}
+          </p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-          <div
-            className={cn(
-              "rounded-xl border p-4",
-              hasPending
-                ? "border-amber-200/80 bg-amber-50/70 text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-200"
-                : "border-emerald-200/80 bg-emerald-50/70 text-emerald-900 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-200",
-            )}
-          >
-            <div className="flex items-center gap-2">
-              <Wallet className="size-4" aria-hidden="true" />
-              <p className="text-xs font-medium">Pending</p>
+        <dl className="grid grid-cols-3 divide-x border-t lg:border-t-0 lg:border-l">
+          {details.map(({ label, value }) => (
+            <div
+              key={label}
+              className="flex min-w-0 flex-col justify-center px-3 py-4 sm:px-6"
+            >
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="mt-1 text-sm font-medium break-words tabular-nums sm:text-base">
+                {value}
+              </dd>
             </div>
-            <p className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
-              <span className="text-base font-medium">Rs.</span>
-              {totalPendingAmount}
-            </p>
-          </div>
-          <div
-            className={cn(
-              "flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium",
-              hasPending
-                ? "border-amber-200/80 bg-amber-50/70 text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300"
-                : "border-emerald-200/80 bg-emerald-50/70 text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300",
-            )}
-          >
-            <Clock className="size-4 shrink-0" aria-hidden="true" />
-            <span>Status : {hasPending ? "Unpaid" : "Paid"}</span>
-          </div>
-        </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

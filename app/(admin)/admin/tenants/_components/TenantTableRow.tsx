@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { TableCell, TableRow } from "@/components/ui/table";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { DropdownMenuDestructive } from "./DropdownActions";
 import { EditTenantForm } from "./EditTenantForm";
 import { getAllRoomsWithOccupancyType, TenantForAdminType } from "@/lib/types";
@@ -28,26 +29,28 @@ export function TenantTableRow({ tenant, allRooms }: Props) {
 
   return (
     <TableRow>
-      <TableCell>{tenant.name}</TableCell>
-      <TableCell className="text-right">
-        {tenant.userId ? "Claimed" : "Unclaimed"}
+      <TableCell className="font-medium">{tenant.name}</TableCell>
+      <TableCell className="text-muted-foreground tabular-nums">
+        <StatusBadge tone={tenant.userId ? "paid" : "neutral"}>
+          {tenant.userId ? "Claimed" : "Unclaimed"}
+        </StatusBadge>
       </TableCell>
-      <TableCell className="text-right">
+      <TableCell className="text-muted-foreground tabular-nums">
         {tenant.phone ? tenant.phone : "-"}
       </TableCell>
-      <TableCell className="text-right">
+      <TableCell className="text-muted-foreground tabular-nums">
         {[
           ...new Set(
             tenant.occupancies.map((occupancy) => occupancy.room.floor),
           ),
         ].join(", ")}
       </TableCell>
-      <TableCell className="text-right">
+      <TableCell className="text-muted-foreground tabular-nums">
         {tenant.occupancies
           .map((occupancy) => occupancy.room.roomNumber)
           .join(", ")}
       </TableCell>
-      <TableCell className="text-right">
+      <TableCell className="font-mono text-[13px] text-muted-foreground">
         {[
           ...new Set(
             tenant.occupancies.map(
@@ -56,12 +59,14 @@ export function TenantTableRow({ tenant, allRooms }: Props) {
           ),
         ].join(", ")}
       </TableCell>
-      <TableCell className="text-right">
-        {!tenant.userId && <InviteLinkButton tenantId={tenant.id} />}
-        <DropdownMenuDestructive
-          onEditClick={() => setEditOpen(true)}
-          onDeleteClick={() => setDeleteOpen(true)}
-        />
+      <TableCell className="py-2">
+        <div className="flex items-center justify-end gap-1">
+          {!tenant.userId && <InviteLinkButton tenantId={tenant.id} />}
+          <DropdownMenuDestructive
+            onEditClick={() => setEditOpen(true)}
+            onDeleteClick={() => setDeleteOpen(true)}
+          />
+        </div>
       </TableCell>
 
       <EditTenantForm

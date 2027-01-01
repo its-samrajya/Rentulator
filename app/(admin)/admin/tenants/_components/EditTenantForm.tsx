@@ -99,12 +99,12 @@ export const EditTenantForm = ({
         <DialogHeader>
           <DialogTitle>Edit Tenant Rooms</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-2">
-          <div className="flex flex-col gap-1">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Rooms</label>
-            <div className="flex flex-col gap-2 border rounded p-3 max-h-48 overflow-y-auto">
+            <div className="flex max-h-48 flex-col gap-2.5 rounded-md border border-input p-3 overflow-y-auto">
               {assignableRooms.length === 0 ? (
-                <p className="text-gray-500 text-xs">No rooms available</p>
+                <p className="text-xs text-muted-foreground">No rooms available</p>
               ) : (
                 assignableRooms.map((room) => (
                   <label
@@ -113,6 +113,7 @@ export const EditTenantForm = ({
                   >
                     <input
                       type="checkbox"
+                      className="size-4 accent-primary"
                       name="roomIds"
                       value={room.id}
                       defaultChecked={currentRoomIds.includes(room.id)}
@@ -124,18 +125,18 @@ export const EditTenantForm = ({
             </div>
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Phone number</label>
             <input
               name="phone"
               type="tel"
               required
-              className="border rounded px-3 py-2"
+              className="field-control"
               defaultValue={tenantPhone ?? ""}
             />
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">
               Move In Date (for newly added rooms)
             </label>

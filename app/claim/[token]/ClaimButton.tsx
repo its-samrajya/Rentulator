@@ -23,7 +23,7 @@ export const ClaimButton = ({ token, session }: Props) => {
             : "Sign in with Google"}
       </Button>
       {state && !state.success && (
-        <p className="text-red-500 text-sm mt-2">{state.message}</p>
+        <p className="text-danger text-sm mt-2">{state.message}</p>
       )}
     </form>
   );

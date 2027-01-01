@@ -11,9 +11,10 @@ import getCurrentTenant from "@/lib/auth/currentTenant";
 import { getPaymentsByTenant } from "@/lib/queries/payment";
 import { formatNepaliDate } from "@/utils/nepaliDate";
 import { ArrowDownLeft, Receipt } from "lucide-react";
-import { PageHeader } from "../_components/ui/page-header";
-import { SectionCard } from "../_components/ui/section-card";
-import { EmptyState } from "../_components/ui/empty-state";
+import { PageContainer } from "@/components/shared/page-container";
+import { PageHeader } from "@/components/shared/page-header";
+import { SectionCard } from "@/components/shared/section-card";
+import { EmptyState } from "@/components/shared/empty-state";
 
 export const metadata: Metadata = {
   title: "Payments",
@@ -33,28 +34,32 @@ export default async function HistoryPage() {
   const payments = await getPaymentsByTenant(tenantId.id);
   if (!payments) {
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+      <PageContainer>
         <EmptyState icon={Receipt} title="No History" />
-      </div>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
-      <PageHeader title="Payments" />
+    <PageContainer>
+      <PageHeader
+        eyebrow="Billing"
+        title="Payments"
+        description="Every payment you have made"
+      />
 
       <SectionCard>
         <div className="hidden lg:block">
           <Table>
-            <TableHeader className="bg-muted/40">
-              <TableRow className="border-border/60 hover:bg-transparent">
-                <TableHead className="h-10 px-4 text-xs font-medium text-muted-foreground">
+            <TableHeader>
+              <TableRow>
+                <TableHead>
                   Date
                 </TableHead>
-                <TableHead className="h-10 px-4 text-right text-xs font-medium text-muted-foreground">
-                  Amount
+                <TableHead className="text-right">
+                  Amount (Rs.)
                 </TableHead>
-                <TableHead className="h-10 px-4 text-right text-xs font-medium text-muted-foreground">
+                <TableHead className="text-right">
                   Method
                 </TableHead>
               </TableRow>
@@ -63,13 +68,13 @@ export default async function HistoryPage() {
               {payments.map((payment) => (
                 <TableRow
                   key={payment.id}
-                  className="border-border/60 hover:bg-muted/30"
+
                 >
                   <TableCell className="px-4 py-4 font-medium whitespace-nowrap">
                     {formatNepaliDate(payment.paidAt)}
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-right font-mono tabular-nums">
-                    {payment.amount}
+                  <TableCell className="px-4 py-4 text-right font-medium tabular-nums">
+                    {payment.amount.toLocaleString()}
                   </TableCell>
                   <TableCell className="px-4 py-4 text-right whitespace-normal text-muted-foreground">
                     {payment.note || "online"}
@@ -84,10 +89,10 @@ export default async function HistoryPage() {
           {payments.map((payment) => (
             <article
               key={payment.id}
-              className="flex flex-col rounded-xl border border-border/70 bg-background p-4"
+              className="flex flex-col rounded-lg border bg-card p-4"
             >
               <div className="flex items-center gap-2.5">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
                   <ArrowDownLeft className="size-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -98,14 +103,14 @@ export default async function HistoryPage() {
                     Method: {payment.note || "online"}
                   </p>
                 </div>
-                <p className="shrink-0 font-mono text-sm font-semibold tabular-nums text-foreground">
-                  {payment.amount}
+                <p className="shrink-0 text-sm font-medium tabular-nums text-foreground">
+                  {payment.amount.toLocaleString()}
                 </p>
               </div>
             </article>
           ))}
         </div>
       </SectionCard>
-    </div>
+    </PageContainer>
   );
 }

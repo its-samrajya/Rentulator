@@ -26,9 +26,7 @@ const FilterForm = () => {
     <Popover>
       <PopoverTrigger asChild>
         <Button
-          variant="secondary"
-          className="text-base cursor-pointer"
-          size="lg"
+          variant="outline"
         >
           <Funnel />
           Filter

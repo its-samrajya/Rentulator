@@ -1,3 +1,5 @@
+import { PageContainer } from "@/components/shared/page-container";
+import { PageHeader } from "@/components/shared/page-header";
 import Stats from "./_components/Stats";
 import Reminder from "./_components/Reminder";
 import RecentPayments from "./_components/RecentPayments";
@@ -10,33 +12,25 @@ const Dashboard = async () => {
   const vacantRooms = totalRooms - occupiedRooms;
 
   return (
-    <div className="min-h-full w-full bg-slate-100/60">
-      <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <div className="mb-6 flex flex-col gap-1 sm:mb-8">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
-            Dashboard
-          </h1>
-          <p className="text-sm text-slate-500 sm:text-base">
-            Welcome back, here&apos;s what&apos;s happening today.
-          </p>
+    <PageContainer>
+      <PageHeader
+        eyebrow="Overview"
+        title="Dashboard"
+        description="Welcome back, here's what's happening today."
+      />
+
+      <Stats />
+
+      <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
+          <Reminder />
         </div>
-
-        <Stats />
-
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <Reminder />
-          </div>
-          <div className="lg:col-span-1">
-            <RecentPayments />
-          </div>
-        </div>
-
-        <div className="mt-6">
+        <div className="grid min-w-0 gap-4">
           <ChartPieLabel occupied={occupiedRooms} vacant={vacantRooms} />
+          <RecentPayments />
         </div>
       </div>
-    </div>
+    </PageContainer>
   );
 };
 

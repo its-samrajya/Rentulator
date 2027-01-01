@@ -19,15 +19,15 @@ export function MeterTableRow({ meter }: Props) {
 
   return (
     <TableRow>
-      <TableCell>{meter.meterNumber}</TableCell>
-      <TableCell className="text-right">
+      <TableCell className="font-mono text-[13px] font-medium">{meter.meterNumber}</TableCell>
+      <TableCell className="text-muted-foreground tabular-nums">
         {meter.createdAt.toLocaleDateString("en-US", {
           year: "numeric",
           month: "short",
           day: "numeric",
         })}
       </TableCell>
-      <TableCell className="text-right">
+      <TableCell className="py-2 text-right">
         <DropDownForMeter onDeleteClick={() => setDeleteOpen(true)} />
       </TableCell>
 

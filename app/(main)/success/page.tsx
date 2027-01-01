@@ -25,8 +25,8 @@ const RESULT_VIEW = {
   completed: {
     Icon: CheckCircle,
     iconClass:
-      "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300",
-    titleClass: "text-emerald-700 dark:text-emerald-300",
+      "bg-success-soft text-success",
+    titleClass: "text-success",
     title: "Payment Successful!",
     message:
       "Thank you for your payment. Your transaction has been completed successfully.",
@@ -34,8 +34,8 @@ const RESULT_VIEW = {
   unconfirmed: {
     Icon: Clock,
     iconClass:
-      "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300",
-    titleClass: "text-amber-700 dark:text-amber-300",
+      "bg-warning-soft text-warning",
+    titleClass: "text-warning",
     title: "Payment Not Confirmed Yet",
     message:
       "We couldn't confirm your payment with eSewa yet. Please don't pay again. Contact your landlord, who can check it for you.",
@@ -43,8 +43,8 @@ const RESULT_VIEW = {
   notFound: {
     Icon: XCircle,
     iconClass:
-      "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300",
-    titleClass: "text-rose-700 dark:text-rose-300",
+      "bg-danger-soft text-danger",
+    titleClass: "text-danger",
     title: "Payment Not Found",
     message:
       "We couldn't find this payment. If money left your eSewa account, please contact your landlord.",
@@ -66,20 +66,20 @@ export default async function PaymentSuccess({
   const { Icon, iconClass, titleClass, title, message } = getView(result);
 
   return (
-    <div className="flex min-h-[calc(100svh-3.5rem)] items-center justify-center px-4 py-10 sm:px-6 lg:min-h-[calc(100svh-4rem)] lg:py-16">
-      <Card className="w-full max-w-md gap-0 rounded-2xl border-border/70 bg-card p-6 text-center shadow-sm sm:p-8">
+    <div className="flex min-h-[calc(100svh-3.5rem)] items-center justify-center px-4 py-10 sm:px-6 lg:py-16">
+      <Card className="w-full max-w-md gap-0 p-6 text-center sm:p-8">
         <CardHeader className="p-0">
           <div
             className={cn(
-              "mx-auto flex size-16 items-center justify-center rounded-full",
+              "mx-auto flex size-12 items-center justify-center rounded-full",
               iconClass,
             )}
           >
-            <Icon className="size-8" aria-hidden="true" />
+            <Icon className="size-6" aria-hidden="true" />
           </div>
           <CardTitle
             className={cn(
-              "mt-5 text-balance text-2xl font-semibold tracking-tight",
+              "mt-5 text-balance text-2xl font-semibold tracking-[-0.04em]",
               titleClass,
             )}
           >
@@ -92,7 +92,7 @@ export default async function PaymentSuccess({
           </p>
         </CardContent>
         <CardFooter className="mt-8 flex flex-col gap-4 p-0">
-          <Button variant="outline" asChild className="h-11 w-full rounded-xl">
+          <Button variant="outline" asChild className="h-10 w-full">
             <Link href="/">Return to Home</Link>
           </Button>
         </CardFooter>

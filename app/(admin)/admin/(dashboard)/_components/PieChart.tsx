@@ -1,13 +1,6 @@
 "use client";
 import { Pie, PieChart } from "recharts";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard, SectionHeader } from "@/components/shared/section-card";
 import {
   ChartContainer,
   ChartTooltip,
@@ -37,30 +30,46 @@ export function ChartPieLabel({
   const occupancyRate = total > 0 ? Math.round((occupied / total) * 100) : 0;
 
   return (
-    <Card className="flex flex-col">
-      <CardHeader className="items-center pb-0">
-        <CardTitle>Occupancy</CardTitle>
-        <CardDescription>Current room status</CardDescription>
-      </CardHeader>
-      <CardContent className="flex-1 pb-0">
-        <ChartContainer
-          config={chartConfig}
-          className="mx-auto max-h-[250px] pb-0 [&_.recharts-pie-label-text]:fill-foreground"
-        >
-          <PieChart>
-            <ChartTooltip content={<ChartTooltipContent hideLabel />} />
-            <Pie data={chartData} dataKey="rooms" label nameKey="status" />
-          </PieChart>
-        </ChartContainer>
-      </CardContent>
-      <CardFooter className="flex-col gap-2 text-sm">
-        <div className="leading-none font-medium">
-          {occupancyRate}% occupied
+    <SectionCard>
+      <SectionHeader title="Occupancy" description="Current room status" />
+      <div className="flex items-center gap-6 p-4 sm:p-6">
+        <div className="relative size-32 shrink-0">
+          <ChartContainer config={chartConfig} className="aspect-square size-32">
+            <PieChart>
+              <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+              <Pie
+                data={chartData}
+                dataKey="rooms"
+                nameKey="status"
+                innerRadius={46}
+                outerRadius={62}
+                startAngle={90}
+                endAngle={-270}
+                strokeWidth={2}
+              />
+            </PieChart>
+          </ChartContainer>
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-xl font-semibold tracking-[-0.04em] tabular-nums">
+            {occupancyRate}%
+          </span>
         </div>
-        <div className="leading-none text-muted-foreground">
-          {occupied} occupied, {vacant} vacant out of {total} rooms
-        </div>
-      </CardFooter>
-    </Card>
+        <dl className="min-w-0 flex-1 space-y-2 text-sm">
+          <div className="flex items-center gap-2">
+            <span className="size-2 rounded-full bg-chart-1" />
+            <dt className="text-muted-foreground">Occupied</dt>
+            <dd className="ml-auto font-medium tabular-nums">{occupied}</dd>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="size-2 rounded-full bg-chart-2" />
+            <dt className="text-muted-foreground">Vacant</dt>
+            <dd className="ml-auto font-medium tabular-nums">{vacant}</dd>
+          </div>
+          <div className="flex items-center gap-2 border-t pt-2">
+            <dt className="text-muted-foreground">Total rooms</dt>
+            <dd className="ml-auto font-medium tabular-nums">{total}</dd>
+          </div>
+        </dl>
+      </div>
+    </SectionCard>
   );
 }

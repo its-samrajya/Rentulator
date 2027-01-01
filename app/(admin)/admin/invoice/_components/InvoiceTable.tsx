@@ -15,26 +15,25 @@ interface Props {
 
 const InvoiceTable = ({ invoices }: Props) => {
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
       <Table className="min-w-[760px]">
         <TableHeader>
-          <TableRow className="border-slate-200 hover:bg-transparent">
-            <TableHead className="px-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <TableRow>
+            <TableHead>
               Tenant
             </TableHead>
-            <TableHead className="px-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <TableHead>
               Month
             </TableHead>
-            <TableHead className="px-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <TableHead className="text-right">
               Amount
             </TableHead>
-            <TableHead className="px-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <TableHead>
               Status
             </TableHead>
-            <TableHead className="px-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <TableHead>
               Due Date
             </TableHead>
-            <TableHead className="px-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <TableHead className="text-right">
               Actions
             </TableHead>
           </TableRow>
@@ -45,7 +44,6 @@ const InvoiceTable = ({ invoices }: Props) => {
           ))}
         </TableBody>
       </Table>
-    </div>
   );
 };
 

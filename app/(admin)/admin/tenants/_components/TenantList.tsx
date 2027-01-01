@@ -7,62 +7,53 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Card } from "@/components/ui/card";
+import { SectionCard, SectionHeader } from "@/components/shared/section-card";
 import { TenantTableRow } from "./TenantTableRow";
 import { getAllRoomsWithOccupancy } from "@/lib/queries/occupancy";
-import { Users } from "lucide-react";
 
 const TenantList = async () => {
   const tenants = await getAllTenantForAdmin();
   const allRooms = await getAllRoomsWithOccupancy();
 
   return (
-    <Card className="border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
-      <div className="mb-4 flex items-center gap-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-          <Users className="h-4 w-4" />
-        </div>
-        <div>
-          <h2 className="text-base font-semibold text-slate-900">Tenants</h2>
-          <p className="text-xs text-slate-400">
-            {tenants.length} {tenants.length === 1 ? "tenant" : "tenants"} total
-          </p>
-        </div>
-      </div>
+    <SectionCard>
+      <SectionHeader
+        title="All tenants"
+        description={`${tenants.length} ${tenants.length === 1 ? "tenant" : "tenants"} total`}
+      />
 
-      <div className="overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow className="border-slate-200 hover:bg-transparent">
-              <TableHead className="h-10 w-25 px-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <TableRow>
+              <TableHead>
                 Name
               </TableHead>
-              <TableHead className="h-10 px-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead>
                 Status
               </TableHead>
-              <TableHead className="h-10 px-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead>
                 Phone
               </TableHead>
-              <TableHead className="h-10 px-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead>
                 Floor
               </TableHead>
-              <TableHead className="h-10 px-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Room_No
+              <TableHead>
+                Room
               </TableHead>
-              <TableHead className="h-10 px-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Meter_No
+              <TableHead>
+                Meter
               </TableHead>
-              <TableHead className="h-10 px-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
-                <div>Action</div>
+              <TableHead className="text-right">
+                Action
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {tenants.length === 0 ? (
-              <TableRow className="border-transparent hover:bg-transparent">
+              <TableRow className="hover:bg-transparent">
                 <TableCell
                   colSpan={7}
-                  className="py-10 text-center text-sm text-slate-400"
+                  className="py-12 text-center text-muted-foreground"
                 >
                   No tenants yet. Add your first tenant to get started.
                 </TableCell>
@@ -78,8 +69,7 @@ const TenantList = async () => {
             )}
           </TableBody>
         </Table>
-      </div>
-    </Card>
+    </SectionCard>
   );
 };
 

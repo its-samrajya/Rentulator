@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { getUnpaidInvoicesByTenantId } from "@/lib/queries/invoice";
 import Info from "./_components/Info";
 import RentDetails from "./_components/RentDetails";
+import { PageContainer } from "@/components/shared/page-container";
 import { redirect } from "next/navigation";
 import UnpaidInvoices from "./_components/UnpaidInvoices";
 import { getRecentPaymentByTenant } from "@/lib/queries/payment";
@@ -29,7 +30,7 @@ const Home = async () => {
   });
   if (!tenant)
     return (
-      <p className="mt-6 text-center text-base sm:text-lg text-gray-500">
+      <p className="px-4 py-16 text-center text-muted-foreground">
         You are not authorized
       </p>
     );
@@ -44,7 +45,7 @@ const Home = async () => {
   const landlord = await getLandlordContact();
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+    <PageContainer>
       <Info
         session={session}
         tenant={tenant}
@@ -58,7 +59,7 @@ const Home = async () => {
         landlord={landlord}
       />
       <UnpaidInvoices tenantId={tenant.id} />
-    </div>
+    </PageContainer>
   );
 };
 

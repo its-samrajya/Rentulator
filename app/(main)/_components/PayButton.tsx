@@ -34,7 +34,7 @@ export const PayButton = ({ invoiceId }: Props) => {
       onClick={handlePay}
       disabled={isPaying}
       size="sm"
-      className="h-11 rounded-lg px-4 font-medium shadow-none lg:h-9"
+      className="h-11 px-4 lg:h-8"
     >
       {isPaying ? "Processing..." : "Pay now"}
     </Button>
