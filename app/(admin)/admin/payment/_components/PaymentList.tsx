@@ -7,8 +7,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Card } from "@/components/ui/card";
-import { Printer, Receipt } from "lucide-react";
+import { SectionCard, SectionHeader } from "@/components/shared/section-card";
+import { Printer } from "lucide-react";
 import Link from "next/link";
 import { formatNepaliDate } from "@/utils/nepaliDate";
 import { resolveMonthYear } from "@/utils/month";
@@ -17,9 +17,11 @@ import { getPaymentsByMonth } from "@/lib/queries/payment";
 const PaymentList = async ({
   month,
   year,
+  filter,
 }: {
   month?: string;
   year?: string;
+  filter?: React.ReactNode;
 }) => {
   const payments = await getPaymentsByMonth({ month, year });
 
@@ -30,55 +32,45 @@ const PaymentList = async ({
   });
 
   return (
-    <Card className="border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
-      <div className="mb-4 flex items-center gap-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-          <Receipt className="h-4 w-4" />
-        </div>
-        <div>
-          <h2 className="text-base font-semibold text-slate-900">
-            Payments · {monthLabel}
-          </h2>
-          <p className="text-xs text-slate-400">
-            {payments.length} {payments.length === 1 ? "record" : "records"}
-            {month || year ? " · filtered" : ""}
-          </p>
-        </div>
-      </div>
+    <SectionCard>
+      <SectionHeader
+        title={`Payments · ${monthLabel}`}
+        description={`${payments.length} ${payments.length === 1 ? "record" : "records"}${month || year ? " · filtered" : ""}`}
+        action={filter}
+      />
 
-      <div className="overflow-x-auto">
-        <Table className="w-full">
+        <Table>
           <TableHeader>
-            <TableRow className="border-slate-200 hover:bg-transparent">
-              <TableHead className="h-10 px-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                DATE
+            <TableRow>
+              <TableHead>
+                Date
               </TableHead>
-              <TableHead className="h-10 px-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                TENANT
+              <TableHead>
+                Tenant
               </TableHead>
-              <TableHead className="h-10 px-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                FLOOR
+              <TableHead>
+                Floor
               </TableHead>
-              <TableHead className="h-10 px-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                ROOM
+              <TableHead>
+                Room
               </TableHead>
-              <TableHead className="h-10 px-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                METHOD
+              <TableHead>
+                Method
               </TableHead>
-              <TableHead className="h-10 px-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
-                AMOUNT
+              <TableHead className="text-right">
+                Amount (Rs.)
               </TableHead>
-              <TableHead className="h-10 px-3 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
-                RECEIPT
+              <TableHead className="text-center">
+                Receipt
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {payments.length === 0 ? (
-              <TableRow className="border-transparent hover:bg-transparent">
+              <TableRow className="hover:bg-transparent">
                 <TableCell
                   colSpan={7}
-                  className="py-10 text-center text-sm text-slate-400"
+                  className="py-12 text-center text-muted-foreground"
                 >
                   No payments recorded for this period.
                 </TableCell>
@@ -87,15 +79,15 @@ const PaymentList = async ({
               payments.map((payment) => (
                 <TableRow
                   key={payment.id}
-                  className="border-slate-100 transition-colors hover:bg-slate-50/70"
+
                 >
-                  <TableCell className="px-3 py-3 font-medium text-slate-900">
+                  <TableCell className="font-medium tabular-nums">
                     {formatNepaliDate(payment.paidAt)}
                   </TableCell>
-                  <TableCell className="px-3 py-3 text-slate-700">
+                  <TableCell>
                     {payment.invoice.tenant.name}
                   </TableCell>
-                  <TableCell className="px-3 py-3 text-slate-600">
+                  <TableCell className="text-muted-foreground">
                     {[
                       ...new Set(
                         payment.invoice.tenant.occupancies.map(
@@ -104,7 +96,7 @@ const PaymentList = async ({
                       ),
                     ].join(",")}
                   </TableCell>
-                  <TableCell className="px-3 py-3 text-slate-600">
+                  <TableCell className="text-muted-foreground">
                     {[
                       ...new Set(
                         payment.invoice.tenant.occupancies.map(
@@ -113,13 +105,13 @@ const PaymentList = async ({
                       ),
                     ].join(",")}
                   </TableCell>
-                  <TableCell className="px-3 py-3 text-slate-600">
+                  <TableCell className="text-muted-foreground">
                     {payment.note}
                   </TableCell>
-                  <TableCell className="px-3 py-3 text-right font-medium text-slate-900">
+                  <TableCell className="text-right font-medium tabular-nums">
                     {payment.amount}
                   </TableCell>
-                  <TableCell className="px-3 py-3 text-center">
+                  <TableCell className="py-2 text-center">
                     <Button
                       className="h-8 w-8 cursor-pointer"
                       size="icon"
@@ -129,8 +121,9 @@ const PaymentList = async ({
                       <Link
                         href={`/admin/payment/receipt/${payment.id}`}
                         target="_blank"
+                        aria-label="Open receipt"
                       >
-                        <Printer className="h-4 w-4 text-blue-600" />
+                        <Printer className="size-4" />
                       </Link>
                     </Button>
                   </TableCell>
@@ -139,8 +132,7 @@ const PaymentList = async ({
             )}
           </TableBody>
         </Table>
-      </div>
-    </Card>
+    </SectionCard>
   );
 };
 

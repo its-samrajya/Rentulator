@@ -39,7 +39,7 @@ export const AddMeterForm = () => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-primary cursor-pointer text-base" size="lg">
+        <Button>
           + Add Meter
         </Button>
       </DialogTrigger>
@@ -47,14 +47,14 @@ export const AddMeterForm = () => {
         <DialogHeader>
           <DialogTitle>Add New Meter</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="flex  flex-col gap-4 mt-2">
-          <div className="flex flex-col gap-1">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Meter Number</label>
             <input
               name="meterNumber"
               type="text"
               required
-              className="border rounded px-3 py-2"
+              className="field-control"
             />
           </div>
           <Button type="submit" disabled={loading} className="mt-2">

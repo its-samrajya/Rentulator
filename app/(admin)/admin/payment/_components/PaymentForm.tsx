@@ -83,7 +83,7 @@ const PaymentForm = ({ invoices }: Props) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-primary cursor-pointer text-base" size="lg">
+        <Button>
           + Record Payment
         </Button>
       </DialogTrigger>
@@ -98,13 +98,13 @@ const PaymentForm = ({ invoices }: Props) => {
         <DialogHeader>
           <DialogTitle>Record Payment</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-2">
-          <div className="flex flex-col gap-1">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Invoice</label>
             <select
               name="invoiceId"
               required
-              className="border rounded px-3 py-2"
+              className="field-control"
               value={invoiceId}
               onChange={(e) => setInvoiceId(e.target.value)}
             >
@@ -117,7 +117,7 @@ const PaymentForm = ({ invoices }: Props) => {
             </select>
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Amount</label>
             <input
               name="amount"
@@ -126,7 +126,7 @@ const PaymentForm = ({ invoices }: Props) => {
               key={invoiceId}
               defaultValue={selectedInvoice?.remaining ?? ""}
               max={selectedInvoice?.remaining}
-              className="border rounded px-3 py-2"
+              className="field-control"
             />
             {selectedInvoice && (
               <p className="text-xs text-muted-foreground">
@@ -135,16 +135,16 @@ const PaymentForm = ({ invoices }: Props) => {
             )}
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Method</label>
-            <select name="note" required className="border rounded px-3 py-2">
+            <select name="note" required className="field-control">
               <option value="">Select method</option>
               <option value="cash">Cash</option>
               <option value="bank">Bank</option>
             </select>
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Payment Date</label>
             <LazyNepaliDatepicker name="paidAt" required />
           </div>

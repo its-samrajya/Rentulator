@@ -93,15 +93,15 @@ export function NewPasswordForm({
                   />
                   <button
                     type="button"
-                    className="absolute   right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+                    className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground"
                     onClick={() => setShowPassword(!showPassword)}
                     disabled={isSubmitting}
                   >
-                    {showPassword ? <EyeOff size={21} /> : <Eye size={21} />}
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="text-sm text-red-500 mt-1">
+                  <p className="text-sm text-danger mt-1">
                     {errors.password.message}
                   </p>
                 )}
@@ -124,19 +124,19 @@ export function NewPasswordForm({
                   />
                   <button
                     type="button"
-                    className="absolute   right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+                    className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     disabled={isSubmitting}
                   >
                     {showConfirmPassword ? (
-                      <EyeOff size={21} />
+                      <EyeOff size={18} />
                     ) : (
-                      <Eye size={21} />
+                      <Eye size={18} />
                     )}
                   </button>
                 </div>
                 {errors.confirmPassword && (
-                  <p className="text-sm text-red-500 mt-1">
+                  <p className="text-sm text-danger mt-1">
                     {errors.confirmPassword.message}
                   </p>
                 )}
@@ -146,19 +146,19 @@ export function NewPasswordForm({
               </Field>
 
               {newPasswordError && (
-                <p className="text-sm text-red-500 text-center">
+                <p className="text-sm text-danger text-center">
                   {newPasswordError}
                 </p>
               )}
               {newPasswordSuccess && (
-                <p className="text-sm text-green-500 text-center">
+                <p className="text-sm text-success text-center">
                   {newPasswordSuccess}
                 </p>
               )}
               <Field>
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? (
-                    <span className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                    <span className="size-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
                   ) : (
                     "Reset password"
                   )}

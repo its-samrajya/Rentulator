@@ -57,7 +57,7 @@ export const TenantForm = ({ rooms }: Props) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-primary cursor-pointer text-base" size="lg">
+        <Button>
           + Add Tenant
         </Button>
       </DialogTrigger>
@@ -72,41 +72,41 @@ export const TenantForm = ({ rooms }: Props) => {
         <DialogHeader>
           <DialogTitle>Add New Tenant</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="flex  flex-col gap-4 mt-2">
-          <div className="flex flex-col gap-1">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Name</label>
             <input
               name="name"
               type="text"
               required
-              className="border rounded px-3 py-2"
+              className="field-control"
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Phone</label>
             <input
               name="phone"
               type="tel"
-              className="border rounded px-3 py-2"
+              className="field-control"
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Email (optional)</label>
             <input
               name="email"
               type="email"
-              className="border rounded px-3 py-2"
+              className="field-control"
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Move In Date</label>
             <LazyNepaliDatepicker name="moveInDate" required />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">
               Assign room (optional)
             </label>
-            <select name="roomId" className="border rounded px-3 py-2">
+            <select name="roomId" className="field-control">
               <option value="">Select room</option>
               {rooms.map((room) => (
                 <option key={room.id} value={room.id}>

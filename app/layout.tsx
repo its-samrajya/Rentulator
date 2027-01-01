@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
-// import { Geist, Geist_Mono } from "next/font/google";
-import { Roboto_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { auth } from "@/auth";
 import { SessionProvider } from "next-auth/react";
 import { ToastContainer } from "react-toastify";
+import { ThemeScript } from "@/components/shared/theme-script";
 import { BodyPointerEventsFix } from "./_components/BodyPointerEventsFix";
 
-const robotoMono = Roboto_Mono({
+const geistSans = Geist({
+  variable: "--font-geist-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
@@ -29,8 +34,16 @@ export default async function RootLayout({
   const session = await auth();
   return (
     <SessionProvider session={session}>
-      <html lang="en">
-        <body className={robotoMono.className}>
+      <html
+        lang="en"
+        className={`${geistSans.variable} ${geistMono.variable}`}
+        // ThemeScript adds the "dark" class before React starts
+        suppressHydrationWarning
+      >
+        <head>
+          <ThemeScript />
+        </head>
+        <body>
           <BodyPointerEventsFix />
           {children}
           <ToastContainer />

@@ -1,13 +1,14 @@
 "use client";
+import { Button } from "@/components/ui/button";
+import { Printer } from "lucide-react";
+
 const PrintButton = () => {
   return (
-    <div className="mt-8 text-center print:hidden">
-      <button
-        onClick={() => window.print()}
-        className="bg-blue-500 cursor-pointer text-white px-6 py-2 rounded"
-      >
+    <div className="mt-6 print:hidden">
+      <Button onClick={() => window.print()} className="w-full">
+        <Printer />
         Print Receipt
-      </button>
+      </Button>
     </div>
   );
 };

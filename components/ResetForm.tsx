@@ -76,24 +76,24 @@ export function ResetForm({
                   {...register("email")}
                 />
                 {errors.email && (
-                  <p className="text-sm text-red-500 mt-1">
+                  <p className="text-sm text-danger mt-1">
                     {errors.email.message}
                   </p>
                 )}
               </Field>
 
               {loginError && (
-                <p className="text-sm text-red-500 text-center">{loginError}</p>
+                <p className="text-sm text-danger text-center">{loginError}</p>
               )}
               {loginSuccess && (
-                <p className="text-sm text-green-500 text-center">
+                <p className="text-sm text-success text-center">
                   {loginSuccess}
                 </p>
               )}
               <Field>
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? (
-                    <span className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                    <span className="size-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
                   ) : (
                     "Send reset email"
                   )}

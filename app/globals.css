@@ -1,10 +1,28 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+/* Screen only, so printed pages always use the light theme */
+@custom-variant dark {
+  @media screen {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
-  --color-admin-ui: var(--admin-ui);
+  --color-link: var(--link);
+  --color-link-soft: var(--link-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-border: var(--danger-border);
+  --shadow-floating: var(--floating-shadow);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -48,81 +66,115 @@
 }
 
 :root {
-  --admin-ui: #f8fafc;
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: #0f766e;
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  /* Palette from DESIGN.md */
+  color-scheme: light;
+  --radius: 0.5rem;
+  --background: #fafafa;
+  --foreground: #171717;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+  --primary: #171717;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f2f2;
+  --secondary-foreground: #171717;
+  --muted: #f5f5f5;
+  /* Darker than DESIGN.md's #8f8f8f so small text stays readable */
+  --muted-foreground: #666666;
+  --accent: #f2f2f2;
+  --accent-foreground: #171717;
+  --destructive: #c50000;
+  --border: #ebebeb;
+  --input: #dcdcdc;
+  --ring: #0070f3;
+
+  --link: #0761d1;
+  --link-soft: #d3e5ff;
+  --success: #11703c;
+  --success-soft: #ecfaf1;
+  --success-border: #c4ebd3;
+  --warning: #8f4700;
+  --warning-soft: #fff6e0;
+  --warning-border: #f8dfa6;
+  --danger: #c50000;
+  --danger-soft: #fff0f0;
+  --danger-border: #fbcfcf;
+
+  --chart-1: #171717;
+  --chart-2: #d4d4d4;
+  --chart-3: #0070f3;
+  --chart-4: #8f8f8f;
+  --chart-5: #ebebeb;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #4d4d4d;
+  --sidebar-primary: #171717;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f2f2f2;
+  --sidebar-accent-foreground: #171717;
+  --sidebar-border: #ebebeb;
+  --sidebar-ring: #0070f3;
+
+  --floating-shadow:
+    0 2px 2px rgb(0 0 0 / 0.04), 0 8px 16px -4px rgb(0 0 0 / 0.08);
+  --mesh-opacity: 1;
 }
 
-.dark {
-  /* Base */
-  --background: oklch(0.18 0.005 270);
-  --foreground: oklch(0.96 0 0);
+/* Dark theme. Screen only, so printed pages stay black on white */
+@media screen {
+  .dark {
+    color-scheme: dark;
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    --card: #141414;
+    --card-foreground: #ededed;
+    --popover: #1a1a1a;
+    --popover-foreground: #ededed;
+    --primary: #ededed;
+    --primary-foreground: #0a0a0a;
+    --secondary: #262626;
+    --secondary-foreground: #ededed;
+    --muted: #1f1f1f;
+    --muted-foreground: #a1a1a1;
+    --accent: #262626;
+    --accent-foreground: #ededed;
+    --destructive: #ff6b70;
+    --border: #2b2b2b;
+    --input: #3d3d3d;
+    --ring: #3b93ff;
 
-  /* Surfaces */
-  --card: oklch(0.22 0.005 270);
-  --card-foreground: oklch(0.96 0 0);
+    --link: #5caaff;
+    --link-soft: #10294a;
+    --success: #4cc780;
+    --success-soft: #0d2818;
+    --success-border: #1b4a2e;
+    --warning: #f2a93b;
+    --warning-soft: #2e1f06;
+    --warning-border: #573c0d;
+    --danger: #ff6b70;
+    --danger-soft: #341315;
+    --danger-border: #632427;
 
-  --popover: oklch(0.22 0.005 270);
-  --popover-foreground: oklch(0.96 0 0);
+    --chart-1: #ededed;
+    --chart-2: #6b6b6b;
+    --chart-3: #3b93ff;
+    --chart-4: #8f8f8f;
+    --chart-5: #2b2b2b;
 
-  /* UI layers */
-  --secondary: oklch(0.26 0.005 270);
-  --secondary-foreground: oklch(0.96 0 0);
+    --sidebar: #0f0f0f;
+    --sidebar-foreground: #b3b3b3;
+    --sidebar-primary: #ededed;
+    --sidebar-primary-foreground: #0a0a0a;
+    --sidebar-accent: #262626;
+    --sidebar-accent-foreground: #ededed;
+    --sidebar-border: #2b2b2b;
+    --sidebar-ring: #3b93ff;
 
-  --muted: oklch(0.26 0.005 270);
-  --muted-foreground: oklch(0.68 0 0);
-
-  --accent: oklch(0.26 0.005 270);
-  --accent-foreground: oklch(0.96 0 0);
-
-  /* Borders & inputs */
-  --border: oklch(0.32 0 0 / 60%);
-  --input: oklch(0.32 0 0 / 80%);
-  --ring: oklch(0.7 0 0);
-
-  /* Primary (still neutral) */
-  --primary: oklch(0.88 0 0);
-  --primary-foreground: oklch(0.18 0.005 270);
-
-  /* Sidebar */
-  --sidebar: oklch(0.2 0.005 270);
-  --sidebar-foreground: oklch(0.96 0 0);
-  --sidebar-accent: oklch(0.26 0.005 270);
-  --sidebar-accent-foreground: oklch(0.96 0 0);
-  --sidebar-border: oklch(0.32 0 0 / 60%);
-  --sidebar-primary: hsl(224.3 76.3% 48%);
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
+    --floating-shadow:
+      0 2px 2px rgb(0 0 0 / 0.3), 0 8px 24px -4px rgb(0 0 0 / 0.6);
+    --mesh-opacity: 0.55;
+  }
 }
 
 @layer base {
@@ -130,10 +182,39 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground antialiased;
   }
 }
+
+@layer components {
+  /* Small uppercase label above titles and groups */
+  .eyebrow {
+    @apply font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase;
+  }
+  /* Native inputs and selects, matching components/ui/input */
+  .field-control {
+    @apply h-10 w-full min-w-0 rounded-md border border-input bg-card px-3 text-base text-foreground transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm;
+  }
+  /* Soft colour wash, used only behind the login-type screens */
+  .mesh-gradient {
+    opacity: var(--mesh-opacity);
+    background:
+      radial-gradient(40% 50% at 20% 20%, rgb(0 223 216 / 0.22), transparent 70%),
+      radial-gradient(40% 50% at 45% 5%, rgb(0 124 240 / 0.2), transparent 70%),
+      radial-gradient(35% 45% at 70% 15%, rgb(121 40 202 / 0.16), transparent 70%),
+      radial-gradient(35% 45% at 88% 30%, rgb(255 0 128 / 0.13), transparent 70%),
+      radial-gradient(40% 40% at 75% 50%, rgb(249 203 40 / 0.16), transparent 70%);
+  }
+}
+
 @media print {
+  /* Stops dark colours being caught halfway through fading to light */
+  * {
+    transition: none !important;
+  }
+  body {
+    background: #ffffff;
+  }
   .no-print {
     display: none !important;
   }
@@ -142,14 +223,68 @@
     margin: 1in;
   }
 }
+/* Nepali date picker. components/DatePicker.tsx sets its top and left */
 .ndp-container {
   z-index: 9999 !important;
   pointer-events: auto !important;
   position: fixed !important;
-  left: 50% !important;
-  top: auto !important;
-  bottom: 1rem !important;
-  transform: translateX(-50%) !important;
   margin: 0 !important;
+  border-color: var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-floating) !important;
+  font-family: var(--font-geist-sans), Arial, sans-serif !important;
+}
+/* Its colours follow the theme. "body" makes these beat the library's own styles, which load later */
+body .ndp-container.ndp-light,
+body .ndp-container.ndp-light .ndp-table {
+  background: var(--popover);
+  color: var(--popover-foreground);
+}
+body .ndp-container.ndp-light .ndp-header {
+  border-bottom-color: var(--border);
+}
+body .ndp-container.ndp-light .ndp-header .ndp-header-link,
+body .ndp-container.ndp-light .ndp-month-button,
+body .ndp-container.ndp-light .ndp-year-button {
+  color: var(--popover-foreground);
+}
+body .ndp-container.ndp-light .ndp-table th {
+  color: var(--muted-foreground);
+}
+body .ndp-container.ndp-light .ndp-table td:nth-child(7),
+body .ndp-container.ndp-light .ndp-table th:nth-child(7) {
+  color: var(--danger);
+}
+body .ndp-container.ndp-light .ndp-header-link:hover,
+body .ndp-container.ndp-light .ndp-table td:hover,
+body .ndp-container.ndp-light .ndp-month-button:hover:not(.ndp-selected),
+body .ndp-container.ndp-light .ndp-year-button:hover:not(.ndp-selected) {
+  background: var(--accent);
+}
+body .ndp-container.ndp-light .ndp-table td.ndp-today,
+body .ndp-container.ndp-light .ndp-month-button.ndp-current,
+body .ndp-container.ndp-light .ndp-year-button.ndp-current {
+  color: var(--link);
+}
+body .ndp-container.ndp-light .ndp-table td.ndp-selected,
+body .ndp-container.ndp-light .ndp-month-button.ndp-selected,
+body .ndp-container.ndp-light .ndp-year-button.ndp-selected {
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 
+/* "html" makes these beat the toast library's own :root styles, which load later */
+html:root {
+  --toastify-font-family: var(--font-geist-sans), Arial, sans-serif;
+  --toastify-color-success: var(--success);
+  --toastify-color-error: var(--danger);
+  --toastify-color-warning: #f5a623;
+  --toastify-color-light: var(--popover);
+  --toastify-text-color-light: var(--popover-foreground);
+  --toastify-toast-bd-radius: 8px;
+}
+/* The toast's close button is black by default, which disappears on dark */
+body .Toastify__close-button {
+  color: var(--popover-foreground);
+  opacity: 0.6;
+}

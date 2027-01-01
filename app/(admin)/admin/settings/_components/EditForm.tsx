@@ -2,7 +2,7 @@
 
 import { updateSettings } from "@/actions/settings";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { SectionCard } from "@/components/shared/section-card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -58,12 +58,10 @@ export const EditForm = ({ settings }: Props) => {
   };
 
   return (
-    <Card className="gap-0 rounded-xl border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
-      <h2 className="text-base font-semibold text-slate-900">Edit Settings</h2>
-
-      <section className="mt-5 border-b border-slate-100 pb-5 sm:mt-6 sm:pb-6">
-        <h3 className="text-sm font-semibold text-slate-900">Electricity</h3>
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+    <SectionCard>
+      <section className="border-b p-5 sm:p-6">
+        <h3 className="text-base font-semibold tracking-[-0.02em]">Electricity</h3>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
           <div className="max-w-md">
             <Label htmlFor="electricRate">Rate per unit (Rs)</Label>
           </div>
@@ -82,9 +80,9 @@ export const EditForm = ({ settings }: Props) => {
         </div>
       </section>
 
-      <section className="border-b border-slate-100 py-5 sm:py-6">
-        <h3 className="text-sm font-semibold text-slate-900">Billing</h3>
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+      <section className="border-b p-5 sm:p-6">
+        <h3 className="text-base font-semibold tracking-[-0.02em]">Billing</h3>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
           <div className="max-w-md">
             <Label id="dueDate-label">Rent due on day</Label>
           </div>
@@ -112,14 +110,14 @@ export const EditForm = ({ settings }: Props) => {
         </div>
       </section>
 
-      <section className="py-5 sm:py-6">
-        <h3 className="text-sm font-semibold text-slate-900">
+      <section className="p-5 sm:p-6">
+        <h3 className="text-base font-semibold tracking-[-0.02em]">
           Landlord contact
         </h3>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-muted-foreground">
           Tenants see this on their home page. Leave both empty to hide it.
         </p>
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
           <Label htmlFor="landlordName">Name</Label>
           <Input
             id="landlordName"
@@ -131,7 +129,7 @@ export const EditForm = ({ settings }: Props) => {
             className="w-full font-medium sm:w-64"
           />
         </div>
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
           <Label htmlFor="landlordPhone">WhatsApp number</Label>
           <Input
             id="landlordPhone"
@@ -146,7 +144,7 @@ export const EditForm = ({ settings }: Props) => {
         </div>
       </section>
 
-      <div className="flex flex-col gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
+      <div className="flex flex-col gap-4 border-t bg-muted/60 p-5 sm:flex-row-reverse sm:items-center sm:justify-between sm:px-6 sm:py-4">
         <Button
           type="button"
           onClick={handleSave}
@@ -156,13 +154,13 @@ export const EditForm = ({ settings }: Props) => {
           {isPending ? "Saving..." : "Save changes"}
         </Button>
         {settings.updatedAt ? (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Last updated: {formatNepaliDate(settings.updatedAt, "DD MMMM YYYY")}
           </p>
         ) : (
-          <p className="text-xs text-slate-500">Never updated</p>
+          <p className="text-xs text-muted-foreground">Never updated</p>
         )}
       </div>
-    </Card>
+    </SectionCard>
   );
 };

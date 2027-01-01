@@ -61,7 +61,7 @@ const AddInvoiceButton = ({ meters }: Prop) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-primary cursor-pointer text-base" size="lg">
+        <Button variant="outline">
           + Add Bills
         </Button>
       </DialogTrigger>
@@ -76,16 +76,16 @@ const AddInvoiceButton = ({ meters }: Prop) => {
         <DialogHeader>
           <DialogTitle>Add new bills</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="flex  flex-col gap-4 mt-2">
-          <div className="flex flex-col gap-1">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Select Meter</label>
             {meters.length === 0 ? (
-              <p className="text-red-500 text-xs">No meters available</p>
+              <p className="text-xs text-danger">No meters available</p>
             ) : (
               <select
                 name="meterId"
                 required
-                className="border rounded px-3 py-2"
+                className="field-control"
               >
                 <option value="">Choose a meter....</option>
                 {meters.map((meter) => (
@@ -103,17 +103,17 @@ const AddInvoiceButton = ({ meters }: Prop) => {
               </select>
             )}
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Reading Date</label>
             <LazyNepaliDatepicker name="readingDate" required />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Current Reading</label>
             <input
               name="currentReading"
               type="number"
               required
-              className="border rounded px-3 py-2"
+              className="field-control"
               min={0}
               placeholder="1520"
             />

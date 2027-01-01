@@ -1,5 +1,5 @@
 import { getInvoicesByFilter } from "@/lib/queries/invoice";
-import { Card } from "@/components/ui/card";
+import { SectionCard, SectionHeader } from "@/components/shared/section-card";
 import { FileText } from "lucide-react";
 import InvoiceTable from "./InvoiceTable";
 import { NEPALI_MONTH_NAMES } from "@/utils/nepaliDate";
@@ -7,27 +7,30 @@ import { NEPALI_MONTH_NAMES } from "@/utils/nepaliDate";
 interface Props {
   year: number;
   month: number;
+  filter?: React.ReactNode;
 }
 
-const InvoiceList = async ({ year, month }: Props) => {
+const InvoiceList = async ({ year, month, filter }: Props) => {
   const invoices = await getInvoicesByFilter(year, month);
+  const monthName = NEPALI_MONTH_NAMES[month - 1];
 
-  if (invoices.length === 0) {
-    return (
-      <Card className="flex flex-col items-center justify-center border-slate-200/80 bg-white p-12 text-center shadow-sm">
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-          <FileText className="h-6 w-6" />
+  return (
+    <SectionCard>
+      <SectionHeader
+        title={`${monthName} ${year}`}
+        description={`${invoices.length} ${invoices.length === 1 ? "invoice" : "invoices"}`}
+        action={filter}
+      />
+      {invoices.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 px-4 py-14 text-center text-sm text-muted-foreground">
+          <FileText className="size-5" aria-hidden="true" />
+          <p>No invoices found for {monthName}.</p>
         </div>
-        <p className="text-sm font-medium text-slate-600">
-          No invoices found for the selected{" "}
-         <span className="underline underline-offset-2">{NEPALI_MONTH_NAMES[month - 1]}</span>{" "}
-         month.
-        </p>
-      </Card>
-    );
-  }
-
-  return <InvoiceTable invoices={invoices} />;
+      ) : (
+        <InvoiceTable invoices={invoices} />
+      )}
+    </SectionCard>
+  );
 };
 
 export default InvoiceList;

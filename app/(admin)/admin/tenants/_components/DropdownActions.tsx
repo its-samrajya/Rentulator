@@ -18,11 +18,11 @@ export function DropdownMenuDestructive({ onEditClick, onDeleteClick }: Props) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="cursor-pointer">
-          <Ellipsis />{" "}
+        <Button variant="ghost" size="icon" aria-label="Open actions">
+          <Ellipsis />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent>
+      <DropdownMenuContent align="end">
         <DropdownMenuGroup>
           <DropdownMenuItem className="cursor-pointer" onClick={onEditClick}>
             <PencilIcon />

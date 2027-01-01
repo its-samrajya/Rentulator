@@ -1,3 +1,5 @@
+import { PageContainer } from "@/components/shared/page-container";
+import { PageHeader } from "@/components/shared/page-header";
 import TenantList from "./_components/TenantList";
 import { TenantForm } from "./_components/TenantForm";
 import { getVacantRooms } from "@/lib/queries/room";
@@ -11,26 +13,16 @@ const AdminTenants = async () => {
   const rooms = await getVacantRooms();
 
   return (
-    <div className="min-h-full w-full bg-slate-100/60">
-      <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:mb-8">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
-              Tenants
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Manage tenants and their room assignments
-            </p>
-          </div>
-          <div className="w-full sm:w-auto">
-            <TenantForm rooms={rooms} />
-          </div>
-        </div>
-        <div className="mt-4">
-          <TenantList />
-        </div>
-      </div>
-    </div>
+    <PageContainer>
+      <PageHeader
+        eyebrow="Property"
+        title="Tenants"
+        description="Manage tenants and their room assignments"
+      >
+        <TenantForm rooms={rooms} />
+      </PageHeader>
+      <TenantList />
+    </PageContainer>
   );
 };
 

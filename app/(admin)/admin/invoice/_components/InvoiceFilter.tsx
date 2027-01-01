@@ -26,10 +26,9 @@ const InvoiceFilters = ({ years, year, month }: Props) => {
   };
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-      <label className="text-sm font-medium text-slate-700">Year</label>
+    <div className="flex w-full items-center gap-2 sm:w-auto">
       <Select value={String(year)} onValueChange={(v) => navigate("year", v)}>
-        <SelectTrigger className="w-full sm:w-32">
+        <SelectTrigger aria-label="Year" className="flex-1 sm:w-28">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -41,12 +40,11 @@ const InvoiceFilters = ({ years, year, month }: Props) => {
         </SelectContent>
       </Select>
 
-      <label className="text-sm font-medium text-slate-700">Month</label>
       <Select
         value={String(month)}
         onValueChange={(v) => navigate("month", v)}
       >
-        <SelectTrigger className="w-full sm:w-40">
+        <SelectTrigger aria-label="Month" className="flex-1 sm:w-36">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

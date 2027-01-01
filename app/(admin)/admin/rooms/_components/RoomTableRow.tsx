@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { TableCell, TableRow } from "@/components/ui/table";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { getAllRoomsType, onlyGetAllMetersType } from "@/lib/types";
 import { DropDownForRooms } from "./DropDownForRooms";
 import { EditRoomForm } from "./EditRoomForm";
@@ -17,22 +18,27 @@ export function RoomTableRow({ room, meters }: Props) {
 
 	return (
 		<TableRow>
-			<TableCell>{room.roomNumber}</TableCell>
-			<TableCell className="text-right">{room.floor}</TableCell>
-			<TableCell className="text-right">{room.price}</TableCell>
-			<TableCell className="text-right">
-				{room.occupancies.some((occupancy) => occupancy.moveOutDate === null)
-					? "Occupied"
-					: "Vacant"}
+			<TableCell className="font-medium tabular-nums">
+				{room.roomNumber}
 			</TableCell>
-			<TableCell className="text-right">
+			<TableCell className="text-muted-foreground">{room.floor}</TableCell>
+			<TableCell className="text-right font-medium tabular-nums">
+				{room.price.toLocaleString()}
+			</TableCell>
+			<TableCell>
+				{room.occupancies.some((occupancy) => occupancy.moveOutDate === null) ? (
+					<StatusBadge tone="paid">Occupied</StatusBadge>
+				) : (
+					<StatusBadge>Vacant</StatusBadge>
+				)}
+			</TableCell>
+			<TableCell className="font-mono text-[13px] text-muted-foreground">
 				{room.electricMeter.meterNumber}
 			</TableCell>
-			<TableCell className="text-right">
+			<TableCell className="text-muted-foreground tabular-nums">
 				{formatNepaliDate(room.updatedAt)}
 			</TableCell>
-
-			<TableCell className="text-right">
+			<TableCell className="py-2 text-right">
 				<DropDownForRooms onEditClick={() => setEditOpen(true)} />
 			</TableCell>
 

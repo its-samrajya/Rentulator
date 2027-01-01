@@ -45,6 +45,8 @@ report.md
 SECURITY_AUDIT_REPORT.md
 Tobedone.txt
 Issues.md
+DESIGN.md
 /vulnerabilities
+.agents/
 
 /app/generated/prisma

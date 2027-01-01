@@ -1,7 +1,6 @@
 "use client";
 import { generateAllInvoice } from "@/actions/invoice/generateAllInvoice";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { useTransition } from "react";
 import { toast } from "react-toastify";
 
@@ -49,15 +48,10 @@ const GenerateButton = () => {
 
   return (
     <Button
-      className={cn(
-        "cursor-pointer text-base bg-primary",
-        isPending && "bg-gray-400 hover:bg-gray-500",
-      )}
-      size="lg"
       disabled={isPending}
       onClick={handleGenerate}
     >
-      {isPending ? "Generating..." : "Generate All invoice"}
+      {isPending ? "Generating..." : "Generate all invoices"}
     </Button>
   );
 };
