@@ -15,9 +15,11 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { DEFAULT_LOGIN_REDIRECT } from "@/routes";
 import { registerSchema } from "@/types/authTypes";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff } from "lucide-react";
+import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -48,10 +50,21 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
       setRegistrationSuccess(res.message);
     } catch (error: any) {
       setRegistrationError(
-        error.message || "An unknown error occured during registration"
+        error.message || "An unknown error occured during registration",
       );
     }
   };
+
+  const handleGoogleSignup = async () => {
+    setRegistrationError("");
+    setRegistrationSuccess("");
+    try {
+      await signIn("google", { redirectTo: DEFAULT_LOGIN_REDIRECT });
+    } catch {
+      setRegistrationError("Couldn't connect to Google. Please try again.");
+    }
+  };
+
   return (
     <Card {...props}>
       <CardHeader>
@@ -174,7 +187,11 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                     "Create Account"
                   )}
                 </Button>
-                <Button variant="outline" type="button">
+                <Button
+                  variant="outline"
+                  type="button"
+                  onClick={handleGoogleSignup}
+                >
                   Sign up with Google
                 </Button>
                 <FieldDescription className="px-6 text-center">
